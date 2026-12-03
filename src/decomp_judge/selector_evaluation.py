@@ -22,7 +22,7 @@ from decomp_judge.selector_gold import SelectorGoldItem, load_selector_gold
 class EvaluationConfig(BaseModel):
     """Fixed inputs and parameters of one selector evaluation."""
 
-    model_config = ConfigDict(extra="forbid", strict=True)
+    model_config = ConfigDict(extra="forbid")
 
     bank: Path
     gold: Path

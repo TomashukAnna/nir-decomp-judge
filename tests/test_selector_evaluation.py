@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from decomp_judge.requirement_selector import SelectedTemplate
-from decomp_judge.selector_evaluation import Comparison, compare, metrics
+from decomp_judge.selector_evaluation import Comparison, compare, load_config, metrics
 from decomp_judge.selector_gold import SelectorGoldItem
 
 
@@ -55,3 +55,20 @@ def test_metrics_are_micro_aggregated() -> None:
     assert summary["micro_recall"] == 2 / 3
     assert summary["micro_f1"] == 2 / 3
     assert summary["exact_match_rate"] == 0
+
+
+def test_yaml_config_converts_paths(tmp_path: Path) -> None:
+    path = tmp_path / "selector.yaml"
+    path.write_text(
+        """bank: configs/bank.json
+gold: configs/gold.json
+source: data/requirements
+min_similarity: 0.35
+top_k: 8
+issue: 0
+pr: not-opened
+""",
+        encoding="utf-8",
+    )
+    config = load_config(path)
+    assert config.bank == Path("configs/bank.json")
