@@ -32,6 +32,9 @@ def test_template_bank_links_to_existing_annotations() -> None:
     root = Path(__file__).resolve().parents[1]
     templates = load_bank(root / "configs/requirement-bank.json", root / "data/requirements")
     assert {item.rule for item in templates} == {"code", "llm"}
+    assert all(
+        source_id.startswith("webgen-train-") for item in templates for source_id in item.source_ids
+    )
 
 
 @pytest.mark.parametrize(
@@ -51,6 +54,7 @@ def planned_card() -> dict[str, Any]:
     return {
         "id": "form.required_fields",
         "criterion": "Required fields are checked.",
+        "selector_text": "A form blocks submission when required fields are missing.",
         "applies_when": "Required fields are specified.",
         "source_ids": ["webgen-026-R2.1"],
         "rule": "code",
@@ -122,4 +126,13 @@ def test_broken_bank_links_are_rejected(tmp_path: Path, invalid: str) -> None:
     path.write_text(json.dumps([card, other]), encoding="utf-8")
     root = Path(__file__).resolve().parents[1]
     with pytest.raises(ValueError):
+        load_bank(path, root / "data/requirements")
+
+
+def test_non_train_source_is_rejected(tmp_path: Path) -> None:
+    card = planned_card()
+    path = tmp_path / "bank.json"
+    path.write_text(json.dumps([card]), encoding="utf-8")
+    root = Path(__file__).resolve().parents[1]
+    with pytest.raises(ValueError, match="Non-train source ID"):
         load_bank(path, root / "data/requirements")

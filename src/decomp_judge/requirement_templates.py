@@ -17,6 +17,8 @@ class Template(BaseModel):
 
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$")
     criterion: str = Field(min_length=1)
+    selector_text: str = Field(min_length=1)
+    selector_patterns: list[str] = Field(default_factory=list)
     applies_when: str = Field(min_length=1)
     source_ids: list[str] = Field(min_length=1)
     rule: Literal["code", "llm"]
@@ -27,7 +29,7 @@ class Template(BaseModel):
     source_notes: dict[str, str] = Field(default_factory=dict)
     specializes: str | None = None
 
-    @field_validator("criterion", "applies_when", "instructions")
+    @field_validator("criterion", "selector_text", "applies_when", "instructions")
     @classmethod
     def nonblank(cls, value: str | None) -> str | None:
         if value is not None and not value.strip():
@@ -42,6 +44,12 @@ class Template(BaseModel):
             raise ValueError("Source IDs must be nonblank and unique")
         if any(not key.strip() or not value.strip() for key, value in self.parameters.items()):
             raise ValueError("Parameter names and descriptions must not be blank")
+        if len(set(self.selector_patterns)) != len(self.selector_patterns) or any(
+            not pattern.strip() for pattern in self.selector_patterns
+        ):
+            raise ValueError("Selector patterns must be nonblank and unique")
+        for pattern in self.selector_patterns:
+            re.compile(pattern, re.IGNORECASE)
         if not set(self.source_notes) <= set(self.source_ids) or any(
             not note.strip() for note in self.source_notes.values()
         ):
@@ -100,25 +108,28 @@ def check_component_color(
     return check_background_color(expected_color, observed_colors)
 
 
-def load_bank(path: Path, source: Path) -> list[Template]:
+def load_bank(path: Path, source: Path | None = None) -> list[Template]:
     templates = [
         Template.model_validate(row) for row in json.loads(path.read_text(encoding="utf-8"))
     ]
-    if any((source / "train").glob("*.json")):
-        from decomp_judge.bank_candidates import build_catalog
+    known_ids: set[str] | None = None
+    if source is not None:
+        if any((source / "train").glob("*.json")):
+            from decomp_judge.bank_candidates import build_catalog
 
-        rows, _ = build_catalog(source.resolve().parents[1])
-        known_ids = {row.global_id for row in rows}
-    else:
-        known_ids = {row["global_id"] for row in catalog(source)}
+            rows, _ = build_catalog(source.resolve().parents[1])
+            known_ids = {row.global_id for row in rows}
+        else:
+            known_ids = {row["global_id"] for row in catalog(source)}
     if not templates or len({item.id for item in templates}) != len(templates):
         raise ValueError("Bank needs unique template IDs")
     for item in templates:
-        if (
-            len(set(item.source_ids)) != len(item.source_ids)
-            or not set(item.source_ids) <= known_ids
+        if len(set(item.source_ids)) != len(item.source_ids) or (
+            known_ids is not None and not set(item.source_ids) <= known_ids
         ):
             raise ValueError(f"Invalid source IDs for {item.id}")
+        if any(not source.startswith("webgen-train-") for source in item.source_ids):
+            raise ValueError(f"Non-train source ID for {item.id}")
         if item.specializes is not None and (
             item.specializes == item.id or item.specializes not in {card.id for card in templates}
         ):

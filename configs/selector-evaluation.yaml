@@ -1,0 +1,7 @@
+bank: configs/requirement-bank.json
+gold: configs/selector-gold-train.json
+source: data/requirements
+min_similarity: 0.35
+top_k: 8
+issue: 0
+pr: not-opened

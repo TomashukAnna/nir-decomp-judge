@@ -13,6 +13,18 @@
           "title": "Criterion",
           "type": "string"
         },
+        "selector_text": {
+          "minLength": 1,
+          "title": "Selector Text",
+          "type": "string"
+        },
+        "selector_patterns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Selector Patterns",
+          "type": "array"
+        },
         "applies_when": {
           "minLength": 1,
           "title": "Applies When",
@@ -105,6 +117,7 @@
       "required": [
         "id",
         "criterion",
+        "selector_text",
         "applies_when",
         "source_ids",
         "rule",

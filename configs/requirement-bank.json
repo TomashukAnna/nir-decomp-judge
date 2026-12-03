@@ -2,12 +2,13 @@
   {
     "id": "ui.background_color",
     "criterion": "Основной видимый фон имеет заданный цвет.",
+    "selector_text": "The page, layout, or main background uses a specified color.",
+    "selector_patterns": [
+      "\\b(?:layout|page|overall|main|canvas|body|global) background\\b",
+      "\\bbackground(?: color)?\\b"
+    ],
     "applies_when": "ТЗ задаёт однозначный цвет основного фона. Составное требование покрывается только в части фона.",
     "source_ids": [
-      "webgen-057-R6",
-      "webgen-082-R7",
-      "webgen-047-R4.1",
-      "webgen-072-R6",
       "webgen-train-004927-R10"
     ],
     "rule": "code",
@@ -21,10 +22,9 @@
   {
     "id": "account.access",
     "criterion": "Пользователь может открыть свой личный кабинет.",
+    "selector_text": "Users can access their personal account, profile, or dashboard.",
     "applies_when": "ТЗ предусматривает личный кабинет, профиль или эквивалентный раздел пользователя.",
     "source_ids": [
-      "webgen-028-R6",
-      "webgen-058-R5",
       "webgen-train-000762-R7",
       "webgen-train-003852-R2"
     ],
@@ -38,10 +38,9 @@
   {
     "id": "account.view_own_information",
     "criterion": "В личном кабинете пользователь может просматривать свои персональные данные.",
+    "selector_text": "Users can view their own personal information in an account or profile area.",
     "applies_when": "ТЗ требует отображать данные текущего пользователя. Обязательные поля ограничены теми, которые перечислены в ТЗ.",
     "source_ids": [
-      "webgen-028-R6.3",
-      "webgen-058-R5.1",
       "webgen-train-000485-R4",
       "webgen-train-006153-R10"
     ],
@@ -53,28 +52,10 @@
     "checker_status": "not_applicable"
   },
   {
-    "id": "ui.component_color",
-    "criterion": "Указанные элементы интерфейса имеют заданный цвет.",
-    "applies_when": "ТЗ задаёт однозначный цвет компонентов, элементов управления или акцентов; область применения устанавливается из ТЗ.",
-    "source_ids": [
-      "webgen-011-R5",
-      "webgen-028-R8",
-      "webgen-049-R8",
-      "webgen-057-R7"
-    ],
-    "rule": "code",
-    "parameters": {
-      "target_scope": "Элементы и области окрашивания из ТЗ: все компоненты, кнопки или отдельные акценты.",
-      "expected_color": "Однозначно заданный в ТЗ цвет, нормализованный в #RRGGBB.",
-      "observed_colors": "Вычисленные RGB цвета видимых областей выбранных элементов."
-    },
-    "instructions": "Определи нужную область и свойство цвета. Передай наблюдённые вычисленные цвета checker. Не сравнивай цвет текста с требованием к заливке. Пустой список наблюдений означает UNRESOLVED.",
-    "checker_status": "implemented",
-    "checker": "check_component_color"
-  },
-  {
     "id": "auth.login",
     "criterion": "Пользователь указанной роли может войти в систему.",
+    "selector_text": "A user can log in, sign in, or authenticate with the application.",
+    "selector_patterns": ["\\b(?:log[ -]?in|login|sign[ -]?in|authentication|authenticate)\\b"],
     "applies_when": "ТЗ требует вход или авторизацию пользователя; способ входа не придумывается.",
     "source_ids": [
       "webgen-train-000026-R1",
@@ -94,6 +75,8 @@
   {
     "id": "auth.registration",
     "criterion": "Пользователь может создать учётную запись.",
+    "selector_text": "A new user can register or create an account.",
+    "selector_patterns": ["\\b(?:register|registration|sign[ -]?up)\\b"],
     "applies_when": "ТЗ предусматривает регистрацию пользователей, а не регистрацию событий или заявок.",
     "source_ids": [
       "webgen-train-000091-R2",
@@ -112,6 +95,7 @@
   {
     "id": "auth.password_reset",
     "criterion": "Пользователь может восстановить доступ или сбросить пароль.",
+    "selector_text": "A user can recover account access or reset a password.",
     "applies_when": "ТЗ прямо предусматривает восстановление доступа или сброс пароля.",
     "source_ids": [
       "webgen-train-000219-R3",
@@ -129,6 +113,7 @@
   {
     "id": "account.change_password",
     "criterion": "Пользователь может изменить пароль своей учётной записи.",
+    "selector_text": "An authenticated user can change their account password.",
     "applies_when": "ТЗ требует смену пароля в существующей учётной записи.",
     "source_ids": [
       "webgen-train-000485-R5.3",
@@ -145,6 +130,7 @@
   {
     "id": "account.edit_profile",
     "criterion": "Пользователь может изменить данные своего профиля.",
+    "selector_text": "Users can edit or update information in their profile.",
     "applies_when": "ТЗ предусматривает изменение профиля или персональных данных.",
     "source_ids": [
       "webgen-train-000485-R5.1",
@@ -162,9 +148,9 @@
   {
     "id": "collection.browse",
     "criterion": "Пользователь может просмотреть коллекцию объектов.",
+    "selector_text": "Users can browse or view a list or collection of domain objects.",
     "applies_when": "ТЗ требует список, каталог, ленту или просмотр набора объектов.",
     "source_ids": [
-      "webgen-026-R1",
       "webgen-train-000215-R5",
       "webgen-train-000430-R3"
     ],
@@ -180,10 +166,9 @@
   {
     "id": "entity.details",
     "criterion": "Пользователь может просмотреть сведения о выбранном объекте.",
+    "selector_text": "Users can open a selected item and view its details.",
     "applies_when": "ТЗ требует подробности объекта, карточку или отдельное представление его данных.",
     "source_ids": [
-      "webgen-026-R1.1",
-      "webgen-082-R1",
       "webgen-train-000355-R6",
       "webgen-train-000820-R8"
     ],
@@ -198,10 +183,9 @@
   {
     "id": "entity.create",
     "criterion": "Пользователь может создать объект заданного типа.",
+    "selector_text": "Users can create a new domain object through the application.",
     "applies_when": "ТЗ требует создание новой сущности; добавление в подборку или корзину рассматривается отдельно.",
     "source_ids": [
-      "webgen-028-R2",
-      "webgen-058-R1",
       "webgen-train-000326-R6"
     ],
     "rule": "llm",
@@ -217,9 +201,9 @@
   {
     "id": "entity.update",
     "criterion": "Пользователь может изменить существующий объект.",
+    "selector_text": "Users can edit or update an existing domain object.",
     "applies_when": "ТЗ требует редактирование данных существующего объекта.",
     "source_ids": [
-      "webgen-072-R3",
       "webgen-train-000381-R3",
       "webgen-train-000955-R1"
     ],
@@ -235,9 +219,9 @@
   {
     "id": "entity.delete",
     "criterion": "Пользователь может удалить выбранный объект.",
+    "selector_text": "Users can delete or remove a selected domain object.",
     "applies_when": "ТЗ требует удаление сущности, а не только исключение её из списка избранного.",
     "source_ids": [
-      "webgen-072-R4",
       "webgen-train-000955-R2",
       "webgen-train-000972-R3"
     ],
@@ -251,46 +235,9 @@
     "checker_status": "not_applicable"
   },
   {
-    "id": "collection.search",
-    "criterion": "Пользователь может находить объекты, соответствующие запросу.",
-    "applies_when": "ТЗ требует поиск по смыслу, теме или не задаёт точный алгоритм сопоставления.",
-    "source_ids": [
-      "webgen-026-R3",
-      "webgen-028-R4.1",
-      "webgen-057-R3.1",
-      "webgen-096-R2"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "entity_type": "Что ищем.",
-      "search_scope": "Поля или смысловая область из ТЗ.",
-      "query": "Запрос, связанный с доступными объектами."
-    },
-    "instructions": "Выполни запрос и оцени соответствие результатов требуемой области поиска. Поле ввода без изменения результатов не подтверждает поиск. Не требуй определённого ранжирования, если его нет в ТЗ.",
-    "checker_status": "not_applicable"
-  },
-  {
-    "id": "collection.search_by_category",
-    "criterion": "Поиск учитывает указанную категорию объекта.",
-    "applies_when": "ТЗ или принятая разметка явно включает категорию в область поиска.",
-    "source_ids": [
-      "webgen-026-R3.1"
-    ],
-    "rule": "code",
-    "parameters": {
-      "category": "Категория из предметной области.",
-      "reference_items": "Известные объекты и их категории.",
-      "observed_results": "Идентификаторы результатов запроса по категории."
-    },
-    "instructions": "Будущий checker должен сверить результаты поиска по категории с известными объектами. Совпадение только по названию не подтверждает поиск по категории. Смысловое соответствие теме остаётся отдельной проверкой.",
-    "checker_status": "planned",
-    "source_notes": {
-      "webgen-026-R3.1": "Покрывается только учёт категории; соответствие теме запроса проверяется отдельно."
-    }
-  },
-  {
     "id": "collection.filter_by_field",
     "criterion": "Фильтр оставляет объекты, удовлетворяющие заданному условию.",
+    "selector_text": "Users can filter a list using a specified field, value, or condition.",
     "applies_when": "ТЗ задаёт поле или однозначное условие фильтрации; семантические предпочтения сюда не входят.",
     "source_ids": [
       "webgen-train-001028-R4",
@@ -310,6 +257,7 @@
   {
     "id": "collection.sort",
     "criterion": "Объекты упорядочиваются по заданному критерию.",
+    "selector_text": "Users can sort a list of objects by a specified criterion.",
     "applies_when": "ТЗ требует сортировку; поле и направление должны быть определены перед применением checker.",
     "source_ids": [
       "webgen-train-004943-R5",
@@ -325,28 +273,11 @@
     "checker_status": "planned"
   },
   {
-    "id": "form.fill",
-    "criterion": "Пользователь может заполнить предусмотренную форму.",
-    "applies_when": "ТЗ требует заполнение анкеты, опросника или формы.",
-    "source_ids": [
-      "webgen-049-R1"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "form": "Назначение формы.",
-      "fields": "Поля, заданные в ТЗ.",
-      "input_types": "Типы ввода, если заданы."
-    },
-    "instructions": "Проверь возможность ввода или выбора значений в нужной форме. Отправка и сохранение оцениваются отдельно. Не добавляй поля из представлений о типичном приложении.",
-    "checker_status": "not_applicable"
-  },
-  {
     "id": "form.submit",
     "criterion": "Пользователь может отправить заполненную форму.",
+    "selector_text": "Users can complete and submit a form.",
     "applies_when": "ТЗ требует отправку формы, анкеты, заявки или идеи.",
     "source_ids": [
-      "webgen-049-R2",
-      "webgen-092-R3",
       "webgen-train-000098-R9"
     ],
     "rule": "llm",
@@ -362,9 +293,9 @@
   {
     "id": "form.required_fields",
     "criterion": "Отправка с незаполненными обязательными полями отклоняется.",
+    "selector_text": "A form blocks submission and identifies missing required fields.",
     "applies_when": "Обязательность полей задана в ТЗ или отдельно зафиксированной трактовке.",
     "source_ids": [
-      "webgen-026-R2.1",
       "webgen-train-000917-R6",
       "webgen-train-005370-R2"
     ],
@@ -380,6 +311,7 @@
   {
     "id": "form.email_format",
     "criterion": "Поле email проверяет формат адреса.",
+    "selector_text": "An email input validates the format of an email address.",
     "applies_when": "ТЗ явно требует проверку email; само наличие поля email недостаточно для выбора шаблона.",
     "source_ids": [
       "webgen-train-000917-R7",
@@ -397,6 +329,8 @@
   {
     "id": "file.upload",
     "criterion": "Пользователь может загрузить файл в приложение.",
+    "selector_text": "Users can upload a file or document to the application.",
+    "selector_patterns": ["\\bupload(?:ing)? (?:[a-z-]+ )*(?:files?|documents?)\\b"],
     "applies_when": "ТЗ предусматривает передачу пользовательского файла приложению.",
     "source_ids": [
       "webgen-train-000091-R4",
@@ -415,9 +349,10 @@
   {
     "id": "file.download",
     "criterion": "Пользователь может скачать выбранный ресурс.",
+    "selector_text": "Users can download a selected file, document, or resource.",
+    "selector_patterns": ["\\bdownload(?:ing)?\\b"],
     "applies_when": "ТЗ требует скачивание файлов или результатов.",
     "source_ids": [
-      "webgen-058-R3.2",
       "webgen-train-000091-R6",
       "webgen-train-001628-R8"
     ],
@@ -433,6 +368,7 @@
   {
     "id": "data.export",
     "criterion": "Пользователь может экспортировать данные в требуемом представлении.",
+    "selector_text": "Users can export data in a requested format or representation.",
     "applies_when": "ТЗ требует экспорт и задаёт данные или целевой формат.",
     "source_ids": [
       "webgen-train-001473-R5",
@@ -451,6 +387,7 @@
   {
     "id": "data.convert",
     "criterion": "Приложение преобразует исходные данные в заданный формат.",
+    "selector_text": "The application converts source data into a specified format.",
     "applies_when": "ТЗ явно требует преобразование файла или данных.",
     "source_ids": [
       "webgen-train-000091-R1",
@@ -468,10 +405,9 @@
   {
     "id": "data.persistence",
     "criterion": "Сохранённые данные доступны при последующем обращении.",
+    "selector_text": "Saved data persists and remains available when the user returns.",
     "applies_when": "ТЗ или принятая разметка требует сохранение и последующее чтение данных.",
     "source_ids": [
-      "webgen-047-R5.3",
-      "webgen-082-R2.1",
       "webgen-train-000955-R9"
     ],
     "rule": "llm",
@@ -486,11 +422,10 @@
   {
     "id": "content.publish",
     "criterion": "Пользователь может опубликовать свой материал.",
+    "selector_text": "Users can publish their own content, post, or material.",
     "applies_when": "ТЗ требует публикацию или размещение пользовательского контента.",
     "source_ids": [
-      "webgen-026-R2",
-      "webgen-train-000219-R7",
-      "webgen-028-R2"
+      "webgen-train-000219-R7"
     ],
     "rule": "llm",
     "parameters": {
@@ -502,62 +437,9 @@
     "checker_status": "not_applicable"
   },
   {
-    "id": "content.reply",
-    "criterion": "Пользователь может ответить на выбранную публикацию.",
-    "applies_when": "ТЗ предусматривает ответы или комментарии к публикации.",
-    "source_ids": [
-      "webgen-028-R3.1",
-      "webgen-058-R4.1"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "parent_object": "Публикация или обсуждение.",
-      "reply_content": "Содержимое ответа.",
-      "actor": "Автор ответа."
-    },
-    "instructions": "Отправь ответ и проверь, что он связан с нужной публикацией или обсуждением. Общий чат или сообщение у другого объекта не подтверждают эту связь.",
-    "checker_status": "not_applicable",
-    "specializes": "entity.create"
-  },
-  {
-    "id": "content.shared_visibility",
-    "criterion": "Опубликованный материал доступен предусмотренной аудитории.",
-    "applies_when": "ТЗ или принятая разметка требует доступность результата другим пользователям.",
-    "source_ids": [
-      "webgen-026-R2.2",
-      "webgen-058-R3.1",
-      "webgen-058-R4.2"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "content_type": "Материал.",
-      "audience": "Кому он доступен.",
-      "access_scope": "Публичный доступ или членство по ТЗ."
-    },
-    "instructions": "Проверь материал от лица разрешённого получателя, а не только автора. Локальное отображение в состоянии автора не подтверждает общий доступ. Не считай невозможность подготовить вторую роль доказанным FAIL.",
-    "checker_status": "not_applicable"
-  },
-  {
-    "id": "content.review_publish",
-    "criterion": "Пользователь может оставить отзыв об объекте.",
-    "applies_when": "ТЗ требует пользовательские отзывы.",
-    "source_ids": [
-      "webgen-096-R4",
-      "webgen-096-R4.1"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "entity_type": "Объект отзыва.",
-      "review_fields": "Поля или оценка, если заданы.",
-      "audience": "Кому должен быть доступен отзыв."
-    },
-    "instructions": "Оставь отзыв и проверь привязку к выбранному объекту и предусмотренную видимость. Не добавляй звёздочный рейтинг или проверку покупки, если этого нет в ТЗ.",
-    "checker_status": "not_applicable",
-    "specializes": "content.publish"
-  },
-  {
     "id": "content.favorites",
     "criterion": "Пользователь может добавить объект в избранное.",
+    "selector_text": "Users can add an item to favorites, bookmarks, or a saved list.",
     "applies_when": "ТЗ предусматривает избранное или сохранение понравившихся материалов.",
     "source_ids": [
       "webgen-train-000972-R12",
@@ -574,10 +456,9 @@
   {
     "id": "group.join",
     "criterion": "Пользователь может присоединиться к существующей группе.",
+    "selector_text": "Users can join an existing group, community, or team.",
     "applies_when": "ТЗ требует вступление в группу или чат-комнату; заявка на коммерческое сотрудничество сюда не относится.",
     "source_ids": [
-      "webgen-058-R2",
-      "webgen-058-R2.1",
       "webgen-train-001549-R4",
       "webgen-train-006148-R10"
     ],
@@ -591,28 +472,11 @@
     "checker_status": "not_applicable"
   },
   {
-    "id": "sharing.public_link",
-    "criterion": "Пользователь может поделиться объектом через доступную другим ссылку.",
-    "applies_when": "ТЗ прямо требует shareable link или аналогичный доступ по общей ссылке.",
-    "source_ids": [
-      "webgen-072-R5",
-      "webgen-072-R5.1"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "shared_object": "Объект.",
-      "audience": "Разрешённая аудитория.",
-      "expected_content": "Что открывается по ссылке."
-    },
-    "instructions": "Получи ссылку и открой её как предусмотренный получатель. Проверь нужное содержимое. Копирование адреса текущей закрытой страницы не подтверждает доступ другим.",
-    "checker_status": "not_applicable"
-  },
-  {
     "id": "messaging.send",
     "criterion": "Пользователь может отправить сообщение получателю или в канал.",
+    "selector_text": "Users can send a message to another user, group, or channel.",
     "applies_when": "ТЗ предусматривает отправку пользовательских сообщений.",
     "source_ids": [
-      "webgen-084-R4",
       "webgen-train-001056-R5",
       "webgen-train-004786-R4"
     ],
@@ -628,10 +492,9 @@
   {
     "id": "messaging.delivery",
     "criterion": "Сообщение становится доступным нужному получателю.",
+    "selector_text": "A sent message becomes available to its intended recipient.",
     "applies_when": "ТЗ требует получение сообщений или их доступность участникам.",
     "source_ids": [
-      "webgen-084-R4.1",
-      "webgen-092-R4.2",
       "webgen-train-001055-R7"
     ],
     "rule": "llm",
@@ -646,6 +509,7 @@
   {
     "id": "notifications.event",
     "criterion": "Система уведомляет пользователя о заданном событии.",
+    "selector_text": "The system notifies a user when a specified event occurs.",
     "applies_when": "ТЗ явно требует уведомления о событии.",
     "source_ids": [
       "webgen-train-001052-R6",
@@ -664,6 +528,7 @@
   {
     "id": "cart.add",
     "criterion": "Пользователь может добавить выбранный товар в корзину покупок.",
+    "selector_text": "Users can add a selected product or item to a shopping cart.",
     "applies_when": "ТЗ требует корзину покупок; корзина удалённых файлов или записей исключается.",
     "source_ids": [
       "webgen-train-001232-R3",
@@ -680,6 +545,7 @@
   {
     "id": "cart.change_quantity",
     "criterion": "Пользователь может изменить количество товара в корзине.",
+    "selector_text": "Users can change the quantity of an item in a shopping cart.",
     "applies_when": "ТЗ требует увеличение или уменьшение количества в торговой корзине.",
     "source_ids": [
       "webgen-train-002859-R5",
@@ -699,6 +565,7 @@
   {
     "id": "checkout.create_order",
     "criterion": "Пользователь может оформить заказ.",
+    "selector_text": "Users can complete checkout and place an order.",
     "applies_when": "ТЗ предусматривает создание заказа; успешная оплата не предполагается автоматически.",
     "source_ids": [
       "webgen-train-000001-R1",
@@ -718,10 +585,10 @@
   {
     "id": "checkout.cancel_order",
     "criterion": "Пользователь может отменить существующий заказ.",
+    "selector_text": "Users can cancel an existing order or booking.",
     "applies_when": "ТЗ явно предусматривает отмену заказа.",
     "source_ids": [
-      "webgen-train-000001-R4",
-      "webgen-097-R5.1"
+      "webgen-train-000001-R4"
     ],
     "rule": "llm",
     "parameters": {
@@ -731,56 +598,21 @@
     },
     "instructions": "Отмени существующий заказ и проверь актуальный статус или прекращение его действия. Не требуй возврата денег или удаления записи, если это не задано.",
     "checker_status": "not_applicable",
-    "source_notes": {
-      "webgen-097-R5.1": "Только ветвь отмены; требование допускает изменение или отмену, не требует оба действия."
-    }
-  },
-  {
-    "id": "booking.create",
-    "criterion": "Пользователь может забронировать выбранный ресурс.",
-    "applies_when": "ТЗ требует бронирование ресурса, услуги, объекта или автомобиля.",
-    "source_ids": [
-      "webgen-096-R3",
-      "webgen-096-R3.2",
-      "webgen-097-R2",
-      "webgen-097-R2.2"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "resource": "Что бронируется.",
-      "period": "Период, если задан.",
-      "booking_data": "Данные бронирования из ТЗ."
-    },
-    "instructions": "Создай бронирование и проверь выбранный ресурс, период и предусмотренное подтверждение. Не добавляй оплату или проверку конфликтов, если их нет в ТЗ.",
-    "checker_status": "not_applicable",
-    "specializes": "entity.create"
-  },
-  {
-    "id": "booking.select_period",
-    "criterion": "Пользователь может выбрать требуемые даты и время.",
-    "applies_when": "ТЗ явно требует выбор даты посещения, периода аренды или времени сессии.",
-    "source_ids": [
-      "webgen-096-R3.1",
-      "webgen-097-R2.1",
-      "webgen-057-R4.1"
-    ],
-    "rule": "code",
-    "parameters": {
-      "temporal_fields": "Требуемые даты и время.",
-      "selected_values": "Выбранные значения.",
-      "observed_values": "Значения, установленные при выборе или переданные в операцию согласно ТЗ."
-    },
-    "instructions": "Будущий checker должен сравнить выбранные и установленные значения. Передача в бронирование обязательна только при соответствующем требовании. Не придумывай временную зону, ограничения длительности или запрет пересечений.",
-    "checker_status": "planned"
+    "source_notes": {}
   },
   {
     "id": "payment.pay",
     "criterion": "Пользователь может оплатить заказ или услугу.",
+    "selector_text": "Users can pay for an order, purchase, booking, or service.",
+    "selector_patterns": [
+      "\\b(?:make |process )?payments?\\b",
+      "\\bpay for\\b",
+      "\\bpay(?:ment|ments)? operations?\\b"
+    ],
     "applies_when": "ТЗ требует выполнение оплаты, а не только хранение платёжных реквизитов.",
     "source_ids": [
       "webgen-train-000001-R5",
-      "webgen-train-000798-R9",
-      "webgen-097-R4.1"
+      "webgen-train-000798-R9"
     ],
     "rule": "llm",
     "parameters": {
@@ -792,97 +624,11 @@
     "checker_status": "not_applicable"
   },
   {
-    "id": "payment.multiple_methods",
-    "criterion": "Пользователю доступен выбор из нескольких различных способов оплаты.",
-    "applies_when": "ТЗ требует multiple payment methods; конкретные методы обязательны только при их перечислении.",
-    "source_ids": [
-      "webgen-097-R4"
-    ],
-    "rule": "code",
-    "parameters": {
-      "minimum_count": "Минимум два различных способа для формулировки multiple.",
-      "required_methods": "Конкретные способы, только если заданы.",
-      "observed_methods": "Доступные пользователю способы."
-    },
-    "instructions": "Будущий checker должен проверить наличие выбора требуемого набора способов. Их фактическая обработка проверяется payment.pay. Разные подписи одного и того же способа не считаются разными методами.",
-    "checker_status": "planned",
-    "source_notes": {
-      "webgen-097-R4": "Только выбор нескольких способов; возможность обработать платёж проверяется отдельно."
-    }
-  },
-  {
-    "id": "permissions.enforce",
-    "criterion": "Пользователь без нужного разрешения не может выполнить защищённое действие.",
-    "applies_when": "ТЗ или принятая разметка задаёт конкретное ограничение доступа по роли.",
-    "source_ids": [
-      "webgen-026-R4.2",
-      "webgen-049-R4.1"
-    ],
-    "rule": "code",
-    "parameters": {
-      "protected_operation": "Действие или раздел.",
-      "allowed_roles": "Разрешённые роли.",
-      "denied_roles": "Роли без доступа.",
-      "observed_outcomes": "Результаты попыток выполнения операции."
-    },
-    "instructions": "Будущий checker должен сравнить разрешённые и запрещённые попытки с заданной политикой. Скрытие пункта меню не подтверждает запрет прямого доступа или операции.",
-    "checker_status": "planned"
-  },
-  {
-    "id": "permissions.manage",
-    "criterion": "Уполномоченный пользователь может изменять права доступа.",
-    "applies_when": "ТЗ предусматривает управление разрешениями.",
-    "source_ids": [
-      "webgen-049-R4"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "administrator": "Кто вправе менять права.",
-      "target_actor": "Для кого меняются права.",
-      "permissions": "Права из ТЗ."
-    },
-    "instructions": "Измени разрешение для выбранного пользователя и проверь применённую политику. Список ролей без возможности назначить или изменить права недостаточен.",
-    "checker_status": "not_applicable"
-  },
-  {
-    "id": "admin.users_manage",
-    "criterion": "Администратор может просматривать пользователей и изменять предусмотренные данные.",
-    "applies_when": "ТЗ требует управление пользователями в административном разделе.",
-    "source_ids": [
-      "webgen-026-R4.1"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "administrator": "Уполномоченная роль.",
-      "user_fields": "Доступные для изменения данные.",
-      "operations": "Операции, заданные в ТЗ."
-    },
-    "instructions": "Открой список пользователей под нужной ролью и измени предусмотренные данные выбранной учётной записи. Не подменяй это редактированием только собственного профиля. Ограничение доступа проверяется отдельно.",
-    "checker_status": "not_applicable"
-  },
-  {
-    "id": "report.generate",
-    "criterion": "Пользователь может получить отчёт по требуемым данным.",
-    "applies_when": "ТЗ предусматривает формирование или просмотр отчётов, а не только отправку сообщения с названием отчёт.",
-    "source_ids": [
-      "webgen-049-R6",
-      "webgen-049-R6.1"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "data_scope": "Исходные данные.",
-      "report_content": "Содержание отчёта из ТЗ.",
-      "output_format": "Формат, если задан."
-    },
-    "instructions": "Сформируй или открой отчёт и сверь его содержание с исходными данными. Статичный шаблон с несвязанными числами не подтверждает формирование отчёта.",
-    "checker_status": "not_applicable"
-  },
-  {
     "id": "statistics.view",
     "criterion": "Пользователь может просмотреть статистику по заданным объектам.",
+    "selector_text": "Users can view statistics, analytics, or metrics about domain objects.",
     "applies_when": "ТЗ требует статистические показатели; конкретные формулы обязательны только при их задании.",
     "source_ids": [
-      "webgen-011-R1",
       "webgen-train-002536-R4",
       "webgen-train-004388-R7"
     ],
@@ -898,9 +644,9 @@
   {
     "id": "schedule.create",
     "criterion": "Пользователь может запланировать событие или занятие.",
+    "selector_text": "Users can schedule an event, appointment, session, or activity.",
     "applies_when": "ТЗ предусматривает планирование встречи, сессии или занятия.",
     "source_ids": [
-      "webgen-057-R4",
       "webgen-train-006180-R7"
     ],
     "rule": "llm",
@@ -913,62 +659,11 @@
     "checker_status": "not_applicable"
   },
   {
-    "id": "schedule.manage",
-    "criterion": "Пользователь может выполнить заданную операцию с запланированным событием.",
-    "applies_when": "ТЗ задаёт просмотр, перенос или отмену события; обязательны только перечисленные действия.",
-    "source_ids": [
-      "webgen-057-R4.2"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "operation": "Просмотр, перенос или отмена из ТЗ.",
-      "event": "Существующее событие.",
-      "expected_result": "Результат операции."
-    },
-    "instructions": "Выполни выбранное действие над существующим событием и проверь результат. Не превращай перечисление альтернатив в обязательность всех операций без основания.",
-    "checker_status": "not_applicable"
-  },
-  {
-    "id": "time.record",
-    "criterion": "Пользователь может записать затраченное рабочее время.",
-    "applies_when": "ТЗ требует учёт времени по делу, проекту или другой работе.",
-    "source_ids": [
-      "webgen-082-R4",
-      "webgen-082-R4.1",
-      "webgen-084-R6"
-    ],
-    "rule": "llm",
-    "parameters": {
-      "work_object": "К чему относится запись.",
-      "time_fields": "Поля времени по ТЗ.",
-      "actor": "Исполнитель."
-    },
-    "instructions": "Создай запись времени и проверь её связь с нужной работой. Не добавляй таймер, ставки или правила округления, если этого нет в ТЗ.",
-    "checker_status": "not_applicable"
-  },
-  {
-    "id": "time.total",
-    "criterion": "Суммарное рабочее время соответствует исходным записям.",
-    "applies_when": "ТЗ или согласованная разметка требует подсчёт суммарного времени.",
-    "source_ids": [
-      "webgen-082-R4.2"
-    ],
-    "rule": "code",
-    "parameters": {
-      "records": "Известные длительности в одной единице.",
-      "observed_total": "Показанный итог.",
-      "rounding": "Правило округления только из ТЗ."
-    },
-    "instructions": "Будущий checker должен суммировать длительности и сравнить итог в согласованной единице. Если единицы или округление не определены, сначала требуется трактовка.",
-    "checker_status": "planned"
-  },
-  {
     "id": "progress.view",
     "criterion": "Пользователь может просматривать прогресс по работе или цели.",
+    "selector_text": "Users can view progress toward a task, goal, or activity.",
     "applies_when": "ТЗ требует отслеживание прогресса проекта, цели или обучения.",
     "source_ids": [
-      "webgen-084-R7",
-      "webgen-084-R7.1",
       "webgen-train-006276-R17"
     ],
     "rule": "llm",
@@ -979,16 +674,14 @@
     },
     "instructions": "Проверь отображение прогресса и его соответствие связанным данным. Изменение прогресса обязательно только при соответствующем требовании; не вводи собственную процентную формулу.",
     "checker_status": "not_applicable",
-    "source_notes": {
-      "webgen-084-R7.1": "Дополнительно требует обновление после изменения данных; этот аспект нельзя потерять при сопоставлении."
-    }
+    "source_notes": {}
   },
   {
     "id": "page.branding",
     "criterion": "Приложение отображает заданное название.",
+    "selector_text": "The application visibly displays a specified name, title, or brand.",
     "applies_when": "ТЗ явно задаёт название приложения, сайта или игры.",
     "source_ids": [
-      "webgen-092-R1",
       "webgen-train-000244-R2",
       "webgen-train-000895-R1"
     ],
@@ -1004,6 +697,7 @@
   {
     "id": "ui.responsive",
     "criterion": "Интерфейс адаптируется к заданным устройствам или размерам экрана.",
+    "selector_text": "The interface adapts to specified devices, screen sizes, or mobile layouts.",
     "applies_when": "ТЗ явно требует адаптивную веб-компоновку; адаптивные объекты CAD не относятся к этому шаблону.",
     "source_ids": [
       "webgen-train-000317-R4",
@@ -1021,6 +715,7 @@
   {
     "id": "content.preview",
     "criterion": "Пользователь может предварительно просмотреть создаваемый материал.",
+    "selector_text": "Users can preview content before publishing, saving, or submitting it.",
     "applies_when": "ТЗ требует предварительный просмотр формы, файла или результата.",
     "source_ids": [
       "webgen-train-000098-R7",
@@ -1039,6 +734,7 @@
   {
     "id": "history.view",
     "criterion": "Пользователь может просмотреть историю заданных действий или объектов.",
+    "selector_text": "Users can view the history of specified actions, records, or objects.",
     "applies_when": "ТЗ предусматривает историю, но не требует произвольно добавлять её к каждой операции.",
     "source_ids": [
       "webgen-train-000153-R4",
@@ -1052,6 +748,264 @@
       "required_fields": "Поля истории, если заданы."
     },
     "instructions": "Проверь наличие соответствующих прошлых записей и их связь с нужным пользователем или объектом. Пустая декоративная страница истории не подтверждает сохранение действий.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "form.autosave",
+    "criterion": "Изменённые данные формы сохраняются автоматически.",
+    "selector_text": "Form changes are saved automatically without an explicit user action.",
+    "applies_when": "ТЗ прямо требует автосохранение формы или её данных.",
+    "source_ids": [
+      "webgen-train-001719-R7",
+      "webgen-train-000955-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "form_type": "Форма или объект формы из ТЗ.",
+      "edited_field": "Изменяемое поле.",
+      "save_trigger": "Событие автосохранения, только если задано."
+    },
+    "instructions": "Измени поле, дождись предусмотренного события и открой ту же форму повторно. PASS требует увидеть сохранённое значение; индикатор без восстановления значения недостаточен.",
+    "checker_status": "not_applicable",
+    "specializes": "data.persistence"
+  },
+  {
+    "id": "form.dependent_fields_update",
+    "criterion": "Изменение исходного поля обновляет связанные поля по заданному правилу.",
+    "selector_text": "Changing one form field automatically updates related fields according to a rule.",
+    "applies_when": "ТЗ явно требует связи, взаимодействия или автоматического обновления полей формы.",
+    "source_ids": [
+      "webgen-train-001162-R8",
+      "webgen-train-001162-R9",
+      "webgen-train-001719-R2",
+      "webgen-train-001719-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "source_field": "Поле, изменение которого запускает обновление.",
+      "dependent_field": "Связанное поле.",
+      "update_rule": "Правило обновления только в той мере, в которой оно задано ТЗ."
+    },
+    "instructions": "Измени исходное поле и наблюдай связанное. Наличие двух полей или статичное демонстрационное значение не подтверждает обновление.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "form.state_restore",
+    "criterion": "После сохранения или перезапуска доступно последнее требуемое состояние формы.",
+    "selector_text": "The required form state is restored after saving, reloading, or restarting.",
+    "applies_when": "ТЗ требует кэширование, восстановление состояния или дальнейшее редактирование сохранённой формы.",
+    "source_ids": [
+      "webgen-train-000955-R3",
+      "webgen-train-000955-R4",
+      "webgen-train-000955-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "form_type": "Форма или конфигурация из ТЗ.",
+      "state_scope": "Какие поля или структура должны быть восстановлены.",
+      "restore_event": "Перезапуск, повторное открытие или иное событие из ТЗ."
+    },
+    "instructions": "Сохрани форму, выполни допустимое событие восстановления и заново открой её. PASS требует совпадения предусмотренных полей и значений, а не создания второй пустой формы.",
+    "checker_status": "not_applicable",
+    "specializes": "data.persistence"
+  },
+  {
+    "id": "form.validation_feedback",
+    "criterion": "При ошибочном вводе система показывает относящееся к полю понятное сообщение.",
+    "selector_text": "Invalid form input shows a clear validation message associated with the relevant field.",
+    "applies_when": "ТЗ требует обнаружение ошибок, проверку формата или подсказки об ошибках ввода.",
+    "source_ids": [
+      "webgen-train-005450-R1",
+      "webgen-train-005450-R2",
+      "webgen-train-005450-R4",
+      "webgen-train-005450-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "field": "Проверяемое поле.",
+      "constraint": "Ограничение из ТЗ.",
+      "invalid_value": "Значение, нарушающее указанное ограничение."
+    },
+    "instructions": "Введи некорректное значение и проверь, что сообщение связано с нарушенным полем и ограничением. Одно лишь блокирование формы или общая несвязанная надпись не подтверждают критерий.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "workflow.status_transition",
+    "criterion": "Успешное действие переводит объект в предусмотренное состояние, видимое пользователю.",
+    "selector_text": "A successful action moves an object to the expected visible status or state.",
+    "applies_when": "ТЗ требует обновление, подтверждение, отмену или иной статусный переход объекта.",
+    "source_ids": [
+      "webgen-train-001738-R7",
+      "webgen-train-001738-R8",
+      "webgen-train-003142-R1",
+      "webgen-train-003142-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Объект процесса.",
+      "action": "Действие пользователя или системы.",
+      "expected_state": "Состояние после действия, если оно задано ТЗ."
+    },
+    "instructions": "Выполни действие и проверь новое состояние в карточке, списке или результате операции. Кнопка без изменения статуса и статичный бейдж не подтверждают переход.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "result.input_traceability",
+    "criterion": "Показанный результат относится к конкретному введённому или загруженному пользователем объекту.",
+    "selector_text": "A displayed result is traceable to a specific object entered or uploaded by the user.",
+    "applies_when": "ТЗ требует проверку, расчёт, диагностику или результат обработки входных данных.",
+    "source_ids": [
+      "webgen-train-001977-R5",
+      "webgen-train-001977-R6",
+      "webgen-train-004856-R1",
+      "webgen-train-004856-R2"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "input_object": "Введённый или загруженный объект.",
+      "operation": "Проверка, расчёт или диагностика из ТЗ.",
+      "result_scope": "Ожидаемая связь результата с входом."
+    },
+    "instructions": "Используй различимый вход и проверь, что результат относится к нему. Заготовленный успешный результат, не меняющийся при другом входе, не подтверждает критерий.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "view.drilldown",
+    "criterion": "Пользователь переходит от сводных данных к деталям выбранного объекта.",
+    "selector_text": "Users can navigate from a summary view to details of a selected item.",
+    "applies_when": "ТЗ прямо требует детализацию или переход от общего представления к подробному.",
+    "source_ids": [
+      "webgen-train-000836-R1",
+      "webgen-train-000836-R6",
+      "webgen-train-000836-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "summary_view": "Сводное представление.",
+      "entity_type": "Выбираемый объект.",
+      "required_details": "Сведения, если они перечислены ТЗ."
+    },
+    "instructions": "Выбери элемент в сводке и проверь, что открывшиеся сведения относятся именно к нему. Одновременный вывод несвязанных сводки и деталей не подтверждает переход.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "data.realtime_refresh",
+    "criterion": "Представление обновляется после изменения данных без ручной перезагрузки.",
+    "selector_text": "A view refreshes after data changes without a manual page reload.",
+    "selector_patterns": ["\\breal[ -]?time\\b"],
+    "applies_when": "ТЗ явно требует обновление в реальном времени или равнозначное поведение.",
+    "source_ids": [
+      "webgen-train-001013-R9",
+      "webgen-train-000836-R8",
+      "webgen-train-001052-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "view": "Обновляемое представление.",
+      "change_source": "Событие или данные, вызывающие обновление.",
+      "observed_update": "Изменение, ожидаемое по ТЗ."
+    },
+    "instructions": "Создай наблюдаемое изменение и проверь обновление без ручной перезагрузки. Если источник события недоступен, верни NA с ограничением проверки, а не FAIL.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "history.action_persistence",
+    "criterion": "История содержит выполненное действие или созданный объект и сохраняет требуемую связь с пользователем.",
+    "selector_text": "History records a completed action or created object and keeps its required user link.",
+    "applies_when": "ТЗ требует историю заказов, покупок, платежей или действий.",
+    "source_ids": [
+      "webgen-train-003449-R6",
+      "webgen-train-003449-R7",
+      "webgen-train-003142-R5",
+      "webgen-train-001232-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "action_or_entity": "Действие или объект, который должен попасть в историю.",
+      "history_type": "Требуемая история.",
+      "owner_scope": "Связь записи с пользователем, если она задана."
+    },
+    "instructions": "Выполни действие или используй известную запись, затем проверь её появление в требуемой истории. Декоративная страница с фиксированными строками не подтверждает сохранение действия.",
+    "checker_status": "not_applicable",
+    "specializes": "history.view"
+  },
+  {
+    "id": "ui.component_color",
+    "criterion": "Указанные элементы интерфейса имеют заданный цвет.",
+    "selector_text": "Specified interface components, controls, or blocks use a given color.",
+    "selector_patterns": ["\\b(?:components?|controls?|ui blocks?|ui elements?|buttons?)\\b"],
+    "applies_when": "ТЗ задаёт однозначный цвет компонентов, элементов управления или акцентов и область применения этого цвета.",
+    "source_ids": ["webgen-train-000001-R14", "webgen-train-000026-R10", "webgen-train-000091-R9", "webgen-train-001719-R12"],
+    "rule": "code",
+    "parameters": {
+      "target_scope": "Элементы или области окрашивания из ТЗ.",
+      "expected_color": "Однозначно заданный цвет в формате #RRGGBB.",
+      "observed_colors": "Вычисленные RGB-цвета выбранных видимых элементов."
+    },
+    "instructions": "Определи нужную область и свойство цвета, затем передай вычисленные цвета checker. Не сравнивай цвет текста с требованием к заливке и не выноси PASS без наблюдений.",
+    "checker": "check_component_color",
+    "checker_status": "implemented"
+  },
+  {
+    "id": "collection.search",
+    "criterion": "Пользователь может находить объекты, соответствующие запросу.",
+    "selector_text": "Users can search for objects that match a text query or search term.",
+    "selector_patterns": ["\\b(?:search|find)(?:ing)?\\b"],
+    "applies_when": "ТЗ требует поиск по тексту, ключевым словам или иной явно заданной области поиска.",
+    "source_ids": ["webgen-train-000153-R2", "webgen-train-000326-R5", "webgen-train-001977-R10", "webgen-train-003142-R5"],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Тип искомых объектов.",
+      "search_scope": "Поля или смысловая область поиска из ТЗ.",
+      "query": "Проверочный запрос, связанный с доступными объектами."
+    },
+    "instructions": "Выполни запрос и проверь изменение результатов в требуемой области поиска. Поле ввода без изменения результатов не подтверждает поиск; не требуй ранжирование, если оно не задано ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "booking.create",
+    "criterion": "Пользователь может забронировать выбранный ресурс или услугу.",
+    "selector_text": "Users can book or reserve a selected resource, service, date, or time slot.",
+    "selector_patterns": ["\\b(?:booking|book|reservation|reserve)\\b"],
+    "applies_when": "ТЗ прямо требует бронирование ресурса, услуги, помещения, поездки или временного интервала.",
+    "source_ids": ["webgen-train-003061-R1", "webgen-train-003119-R11", "webgen-train-004145-R7", "webgen-train-004288-R2", "webgen-train-006153-R7"],
+    "rule": "llm",
+    "parameters": {
+      "resource": "Бронируемый ресурс или услуга.",
+      "period": "Дата или интервал, только если он задан ТЗ.",
+      "booking_result": "Наблюдаемый результат успешного бронирования."
+    },
+    "instructions": "Выбери ресурс, укажи требуемые данные и заверши бронирование. PASS требует подтверждения или записи именно для выбранного ресурса; календарь или форма без результата недостаточны.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "permissions.private_resource_access",
+    "criterion": "Приватный ресурс доступен только его участникам.",
+    "selector_text": "A private resource is accessible only to its authorized members or participants.",
+    "applies_when": "ТЗ прямо ограничивает доступ к приватному разговору, переписке или другому ресурсу его участниками.",
+    "source_ids": ["webgen-train-000457-R13", "webgen-train-001569-R8"],
+    "rule": "llm",
+    "parameters": {
+      "resource": "Приватный ресурс.",
+      "allowed_actors": "Участники, которым разрешён доступ.",
+      "denied_actor": "Пользователь без участия, если тестовое состояние доступно."
+    },
+    "instructions": "Проверь доступ участника и, если возможно, недоступность ресурса неучастнику. Скрытый пункт меню сам по себе не доказывает защиту прямого доступа; если вторую роль подготовить нельзя, зафиксируй ограничение проверки.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "report.generate",
+    "criterion": "Пользователь может сформировать требуемый отчёт по заданным данным.",
+    "selector_text": "Users can generate a requested report from specified data.",
+    "applies_when": "ТЗ требует формирование или создание отчёта, а не только просмотр статичной страницы с его названием.",
+    "source_ids": ["webgen-train-005653-R6", "webgen-train-005848-R7", "webgen-train-006226-R15", "webgen-train-006269-R13", "webgen-train-006276-R6"],
+    "rule": "llm",
+    "parameters": {
+      "data_scope": "Данные, по которым строится отчёт.",
+      "report_scope": "Содержание или вид отчёта из ТЗ.",
+      "output_format": "Формат, если он задан."
+    },
+    "instructions": "Сформируй или открой отчёт и проверь его связь с требуемыми данными. Статичный шаблон с несвязанными значениями не подтверждает формирование отчёта.",
     "checker_status": "not_applicable"
   }
 ]

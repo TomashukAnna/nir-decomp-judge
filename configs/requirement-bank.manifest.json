@@ -1,0 +1,10 @@
+{
+  "version": "2.2.0-train-only",
+  "bank_path": "configs/requirement-bank.json",
+  "source_split": "WebGen train",
+  "source_tasks": 260,
+  "source_requirements": 2893,
+  "template_count": 55,
+  "source_link_count": 136,
+  "test_policy": "WebGen test specifications and generated applications are not sources for bank templates; they are reserved for later selection and evaluation."
+}
