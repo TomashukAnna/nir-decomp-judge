@@ -617,6 +617,13 @@ def changed_files(runtime: Path, before: dict[str, str]) -> list[str]:
     ][:100]
 
 
+def split_routes(requirements: list[Requirement]) -> tuple[list[Requirement], list[Requirement]]:
+    """Route static requirements directly to code and others to functional evidence."""
+    functional = [requirement for requirement in requirements if requirement.route == "llm"]
+    code_direct = [requirement for requirement in requirements if requirement.route == "code"]
+    return functional, code_direct
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("app", "runtime-app", "spec", "requirements", "output", "opencode"):
@@ -626,6 +633,7 @@ def main() -> None:
     parser.add_argument("--instruction", type=Path, default=Path("configs/judge-agent.md"))
     args = parser.parse_args()
     requirements = load_requirements(args.requirements)
+    functional_requirements, code_direct_requirements = split_routes(requirements)
     app, runtime, output = args.app.resolve(), args.runtime_app.resolve(), args.output.resolve()
     if runtime == app or output.is_relative_to(app) or output.is_relative_to(runtime):
         parser.error("Use a separate runtime copy and output outside both applications")
@@ -644,7 +652,6 @@ def main() -> None:
     mlflow.set_tracking_uri(tracking.mlflow_tracking_uri)
     mlflow.set_experiment(tracking.mlflow_experiment_name)
     settings = judge_agent.AgentSettings()
-    source = "functional"
     with mlflow.start_run(run_name=f"{branch}-functional") as run:
         mlflow.set_tags(
             {
@@ -664,6 +671,8 @@ def main() -> None:
                 "max_source_reads": functional_settings.max_source_reads,
                 "max_repairs": judge_agent.MAX_REPAIRS,
                 "temperature": 0,
+                "functional_requirements": len(functional_requirements),
+                "code_direct_requirements": len(code_direct_requirements),
             }
         )
         mlflow.log_artifact(str(args.config))
@@ -675,13 +684,13 @@ def main() -> None:
             for name, count in usage["tokens"].items():
                 totals[name] = totals.get(name, 0) + count
 
-        if launch is not None:
+        if functional_requirements and launch is not None:
             try:
                 verdicts = evaluate(
                     runtime,
                     output,
                     args.spec.read_text(encoding="utf-8"),
-                    requirements,
+                    functional_requirements,
                     launch,
                     args.channel,
                     json.loads(args.config.read_text(encoding="utf-8")),
@@ -698,7 +707,14 @@ def main() -> None:
         rows = [
             {
                 "requirement_id": item.requirement_id,
-                "source": source,
+                "source": "code_direct",
+                "verdict": "UNRESOLVED",
+                "reason": "Requirement route is code; functional stage was skipped.",
+            }
+            if item.route == "code"
+            else {
+                "requirement_id": item.requirement_id,
+                "source": "functional",
                 **by_id.get(item.requirement_id, {"verdict": "UNRESOLVED", "reason": reason}),
             }
             for item in requirements
@@ -711,7 +727,10 @@ def main() -> None:
             mlflow.log_artifact(str(session_file))
         mlflow.log_metrics({name: float(count) for name, count in totals.items()})
         for status in ("PASS", "FAIL", "UNRESOLVED"):
-            mlflow.log_metric(status.lower(), sum(row["verdict"] == status for row in rows))
+            mlflow.log_metric(
+                f"functional_{status.lower()}",
+                sum(row["verdict"] == status for row in rows if row["source"] == "functional"),
+            )
         browser_run_id = run.info.run_id
 
     unresolved = {row["requirement_id"] for row in rows if row["verdict"] == "UNRESOLVED"}
@@ -747,7 +766,8 @@ def main() -> None:
     report = {
         "commit": commit,
         "functional_run_id": browser_run_id,
-        "functional_source": source,
+        "functional_requirements": len(functional_requirements),
+        "code_direct_requirements": len(code_direct_requirements),
         "code_run_id": code_run_id,
         "verdicts": rows,
     }

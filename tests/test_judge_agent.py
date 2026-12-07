@@ -109,6 +109,23 @@ def test_tokens_count_once_and_final_step_only() -> None:
     assert result["tokens"]["totals"] == {"input": 30, "output": 6, "reasoning": 4, "total": 40}
 
 
+def test_jinja_prompt_renders_general_requirement_and_route(tmp_path: Path) -> None:
+    template = tmp_path / "prompt.j2"
+    template.write_text(
+        "{{ specification }}|{{ requirements_json }}|{{ max_steps }}", encoding="utf-8"
+    )
+    rendered = agent.render_prompt(
+        template,
+        "Specification",
+        [Requirement(requirement_id="R1", criteria="General criterion", route="code")],
+        9,
+        specification_available=True,
+    )
+    assert "Specification" in rendered
+    assert '"route": "code"' in rendered
+    assert rendered.endswith("|9")
+
+
 def test_extra_null_fields_in_evidence_are_not_silently_removed(
     inputs: tuple[Path, Path, Path],
 ) -> None:

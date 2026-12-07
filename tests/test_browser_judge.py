@@ -124,6 +124,18 @@ def test_web_action_can_produce_functional_pass(
     assert actions[0]["action"] == "step"
 
 
+def test_code_route_skips_functional_evaluation() -> None:
+    functional, code_direct = judge.split_routes(
+        [
+            Requirement(requirement_id="R1", criteria="Static check", route="code"),
+            Requirement(requirement_id="R2", criteria="Functional check", route="llm"),
+            Requirement(requirement_id="R3", criteria="Legacy requirement"),
+        ]
+    )
+    assert [item.requirement_id for item in functional] == ["R2", "R3"]
+    assert [item.requirement_id for item in code_direct] == ["R1"]
+
+
 @pytest.mark.parametrize(
     "observation,status,expected",
     [

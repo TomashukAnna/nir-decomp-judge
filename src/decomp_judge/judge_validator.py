@@ -14,6 +14,7 @@ class Requirement(BaseModel):
     model_config = ConfigDict(extra="ignore")
     requirement_id: RequirementId
     criteria: str = Field(min_length=1)
+    route: Literal["code", "llm"] = "llm"
 
 
 class Evidence(BaseModel):

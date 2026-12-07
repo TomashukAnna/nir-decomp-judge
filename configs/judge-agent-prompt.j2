@@ -1,0 +1,11 @@
+{% if specification_available -%}
+SPECIFICATION
+{{ specification }}
+{% else -%}
+SPECIFICATION NOT PROVIDED. Preliminary requirements-only evaluation. Evaluate only the supplied criteria. Do not invent or reconstruct a specification.
+{% endif %}
+
+REQUIREMENTS
+{{ requirements_json }}
+
+Inspect the current application directory using file tools. Return the judgment JSON required by your instruction. You have a budget of {{ max_steps }} agent iterations. Finish with the judgment JSON before exhausting this budget.

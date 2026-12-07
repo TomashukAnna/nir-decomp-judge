@@ -10,14 +10,21 @@ from time import perf_counter
 from typing import Any
 
 import mlflow
+from jinja2 import Environment, StrictUndefined
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from decomp_judge.devai_smoke import Credentials, TrackingSettings, committed_version
-from decomp_judge.judge_validator import load_requirements, normalize_response, validate_judgment
+from decomp_judge.judge_validator import (
+    Requirement,
+    load_requirements,
+    normalize_response,
+    validate_judgment,
+)
 from decomp_judge.opencode_smoke import redact
 
 MAX_REPAIRS = 3
+DEFAULT_PROMPT_TEMPLATE = Path(__file__).resolve().parents[2] / "configs/judge-agent-prompt.j2"
 
 
 class AgentSettings(BaseSettings):
@@ -96,6 +103,28 @@ def collect_events(raw: str) -> dict[str, Any]:
     }
 
 
+def render_prompt(
+    template_path: Path,
+    specification: str,
+    requirements: list[Requirement],
+    max_steps: int,
+    *,
+    specification_available: bool,
+) -> str:
+    """Render the stable code-judge task text without an extra model call."""
+    template = Environment(undefined=StrictUndefined, autoescape=False).from_string(
+        template_path.read_text(encoding="utf-8")
+    )
+    return template.render(
+        specification=specification,
+        specification_available=specification_available,
+        requirements_json=json.dumps(
+            [requirement.model_dump() for requirement in requirements], ensure_ascii=False
+        ),
+        max_steps=max_steps,
+    )
+
+
 def run(
     executable: Path,
     config_path: Path,
@@ -108,6 +137,7 @@ def run(
     tracking: TrackingSettings,
     *,
     requirements_only: bool = False,
+    prompt_template_path: Path = DEFAULT_PROMPT_TEMPLATE,
 ) -> str:
     requirements = load_requirements(requirements_path)
     if requirements_only == (spec_path is not None):
@@ -140,19 +170,12 @@ def run(
     }
     if config["provider"]["lab"]["options"]["apiKey"] != "{env:LITELLM_API_KEY}":
         raise ValueError("Provider key must reference LITELLM_API_KEY")
-    prompt = (
-        (
-            "SPECIFICATION NOT PROVIDED. Preliminary requirements-only evaluation. "
-            "Evaluate only the supplied criteria. Do not invent or reconstruct a specification."
-            if requirements_only
-            else "SPECIFICATION\n" + spec
-        )
-        + "\n\nREQUIREMENTS\n"
-        + json.dumps([r.model_dump() for r in requirements], ensure_ascii=False)
-        + "\n\nInspect the current application directory using file tools. "
-        "Return the judgment JSON required by your instruction."
-        f" You have a budget of {settings.max_steps} agent iterations. "
-        "Finish with the judgment JSON before exhausting this budget."
+    prompt = render_prompt(
+        prompt_template_path,
+        spec,
+        requirements,
+        settings.max_steps,
+        specification_available=not requirements_only,
     )
     commit, branch = committed_version()
     credential = Credentials().litellm_api_key
@@ -424,6 +447,7 @@ def main() -> None:
     parser.add_argument("--executable", type=Path)
     parser.add_argument("--config", type=Path, default=Path("opencode.json"))
     parser.add_argument("--instruction", type=Path, default=Path("configs/judge-agent.md"))
+    parser.add_argument("--prompt-template", type=Path, default=DEFAULT_PROMPT_TEMPLATE)
     specification = parser.add_mutually_exclusive_group(required=True)
     specification.add_argument("--spec", type=Path)
     specification.add_argument("--requirements-only", action="store_true")
@@ -460,6 +484,7 @@ def main() -> None:
         settings,
         TrackingSettings(),
         requirements_only=args.requirements_only,
+        prompt_template_path=args.prompt_template,
     )
     print(f"Judgment validated. MLflow run: {run_id}; output: {args.output}")
 
