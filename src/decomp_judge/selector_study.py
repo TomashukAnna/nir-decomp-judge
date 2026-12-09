@@ -99,9 +99,7 @@ class QwenAdapter:
         )
 
 
-def evaluate(
-    config: StudyConfig, split: Literal["development", "test"]
-) -> dict[str, dict[str, float]]:
+def evaluate(config: StudyConfig, split: Literal["development", "test"]) -> dict[str, object]:
     gold = load_selector_gold(
         config.development_gold if split == "development" else config.test_gold,
         config.bank,
@@ -145,7 +143,11 @@ def evaluate(
         ),
     }
     return {
-        name: metrics(compare(selector, gold, config.source)) for name, selector in variants.items()
+        name: {
+            "metrics": metrics(rows := compare(selector, gold, config.source)),
+            "comparisons": [row.__dict__ for row in rows],
+        }
+        for name, selector in variants.items()
     }
 
 
