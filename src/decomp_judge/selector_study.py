@@ -18,8 +18,8 @@ from decomp_judge.faceted_selector import FacetedRequirementSelector
 from decomp_judge.functional_taxonomy import FunctionalTaxonomy, load_taxonomy, templates_for_facets
 from decomp_judge.qwen_router import OpenAIChatClient, QwenFacetRouter
 from decomp_judge.requirement_selector import SelectedTemplate, build_selector
-from decomp_judge.selector_evaluation import compare, metrics
-from decomp_judge.selector_gold import load_selector_gold
+from decomp_judge.selector_evaluation import Comparison, compare, metrics
+from decomp_judge.selector_gold import SelectorGoldItem, load_selector_gold
 
 
 class StudyConfig(BaseModel):
@@ -142,12 +142,34 @@ def evaluate(config: StudyConfig, split: Literal["development", "test"]) -> dict
             config.facet_boost,
         ),
     }
-    return {
-        name: {
-            "metrics": metrics(rows := compare(selector, gold, config.source)),
+    results: dict[str, object] = {}
+    for name, selector in variants.items():
+        rows = compare(selector, gold, config.source)
+        summary = metrics(rows)
+        summary.update(implicit_metrics(rows, gold))
+        results[name] = {
+            "metrics": summary,
             "comparisons": [row.__dict__ for row in rows],
         }
-        for name, selector in variants.items()
+    return results
+
+
+def implicit_metrics(rows: list[Comparison], gold: list[SelectorGoldItem]) -> dict[str, float]:
+    """Report coverage of manually marked non-obvious bank cards."""
+    expected = {item.task_id: set(item.implicit_template_ids) for item in gold}
+    true_positive = 0
+    false_negative = 0
+    for row in rows:
+        needed = expected[row.task_id]
+        selected = set(row.selected_template_ids)
+        true_positive += len(needed & selected)
+        false_negative += len(needed - selected)
+    return {
+        "implicit_true_positive": float(true_positive),
+        "implicit_false_negative": float(false_negative),
+        "implicit_recall": true_positive / (true_positive + false_negative)
+        if true_positive + false_negative
+        else 0.0,
     }
 
 
