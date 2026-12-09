@@ -6,6 +6,7 @@ source: data/requirements
 api_base: https://api.duckduck.cloud/v1
 embedding_model: iairlab/e5-mistral-7b-instruct
 qwen_model: iairlab/qwen3.8-27b
+embedding_cache: data/selector-cache/study-e5.json
 min_similarity: 0.70
 top_k: 8
 facet_min_similarity: 0.70

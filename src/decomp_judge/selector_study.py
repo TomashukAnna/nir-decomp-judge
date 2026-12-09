@@ -8,7 +8,9 @@ from typing import Literal, Protocol
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from decomp_judge.embedding_cache import CachedEmbeddingClient
 from decomp_judge.embedding_selector import (
+    EmbeddingClient,
     EmbeddingConfig,
     OpenAIEmbeddingClient,
     load_or_create_selector,
@@ -32,6 +34,7 @@ class StudyConfig(BaseModel):
     api_base: str
     embedding_model: str
     qwen_model: str
+    embedding_cache: Path
     min_similarity: float = Field(ge=-1, le=1)
     top_k: int = Field(ge=1)
     facet_min_similarity: float = Field(ge=-1, le=1)
@@ -43,7 +46,7 @@ class ClientSelectable(Protocol):
     def select(
         self,
         query: str,
-        client: OpenAIEmbeddingClient,
+        client: EmbeddingClient,
         *,
         score_boosts: dict[str, float] | None = None,
     ) -> list[SelectedTemplate]: ...
@@ -58,7 +61,7 @@ def load_config(path: Path) -> StudyConfig:
 
 
 class E5Adapter:
-    def __init__(self, selector: ClientSelectable, client: OpenAIEmbeddingClient) -> None:
+    def __init__(self, selector: ClientSelectable, client: EmbeddingClient) -> None:
         self.selector, self.client = selector, client
 
     def select(self, query: str) -> list[SelectedTemplate]:
@@ -66,7 +69,7 @@ class E5Adapter:
 
 
 class FacetAdapter:
-    def __init__(self, selector: FacetedRequirementSelector, client: OpenAIEmbeddingClient) -> None:
+    def __init__(self, selector: FacetedRequirementSelector, client: EmbeddingClient) -> None:
         self.selector, self.client = selector, client
 
     def select(self, query: str) -> list[SelectedTemplate]:
@@ -79,7 +82,7 @@ class QwenAdapter:
         self,
         selector: ClientSelectable,
         taxonomy: FunctionalTaxonomy,
-        embed: OpenAIEmbeddingClient,
+        embed: EmbeddingClient,
         chat: OpenAIChatClient,
         boost: float,
     ) -> None:
@@ -99,13 +102,20 @@ class QwenAdapter:
         )
 
 
-def evaluate(config: StudyConfig, split: Literal["development", "test"]) -> dict[str, object]:
+def evaluate(
+    config: StudyConfig, split: Literal["development", "test"], *, include_qwen: bool = True
+) -> dict[str, object]:
     gold = load_selector_gold(
         config.development_gold if split == "development" else config.test_gold,
         config.bank,
         config.source,
     )
-    embed = OpenAIEmbeddingClient(api_base=config.api_base, model=config.embedding_model)
+    embed = CachedEmbeddingClient(
+        OpenAIEmbeddingClient(api_base=config.api_base, model=config.embedding_model),
+        model=config.embedding_model,
+        api_base=config.api_base,
+        path=config.embedding_cache,
+    )
     base = load_or_create_selector(
         EmbeddingConfig(
             bank=config.bank,
@@ -134,14 +144,15 @@ def evaluate(config: StudyConfig, split: Literal["development", "test"]) -> dict
             FacetedRequirementSelector(base, router, taxonomy, facet_boost=config.facet_boost),
             embed,
         ),
-        "qwen_facet_e5": QwenAdapter(
+    }
+    if include_qwen:
+        variants["qwen_facet_e5"] = QwenAdapter(
             base,
             taxonomy,
             embed,
             OpenAIChatClient(api_base=config.api_base, model=config.qwen_model),
             config.facet_boost,
-        ),
-    }
+        )
     results: dict[str, object] = {}
     for name, selector in variants.items():
         rows = compare(selector, gold, config.source)
