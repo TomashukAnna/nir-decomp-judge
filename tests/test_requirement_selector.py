@@ -38,6 +38,20 @@ def test_rules_select_explicit_user_actions() -> None:
     }
 
 
+def test_guardrail_rules_select_deep_requirements() -> None:
+    selected = selector().select(
+        "Users upload answer sheets and the system generates a score report from them."
+    )
+    assert "result.input_traceability" in {item.template_id for item in selected}
+    selected = selector().select("Users can add, edit, and delete records in the database.")
+    assert "data.persistence" in {item.template_id for item in selected}
+
+
+def test_guardrail_rules_need_both_signals() -> None:
+    selected = selector().select("Users can upload a profile picture.")
+    assert "result.input_traceability" not in {item.template_id for item in selected}
+
+
 def test_vector_search_matches_a_bank_description() -> None:
     selected = build_selector(
         Path(__file__).resolve().parents[1] / "configs/requirement-bank.json",
