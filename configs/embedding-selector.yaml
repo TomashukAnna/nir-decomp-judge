@@ -1,0 +1,7 @@
+# Semantic selector configuration. The API key is read only from LITELLM_API_KEY.
+bank: configs/requirement-bank.json
+api_base: https://api.duckduck.cloud/v1
+model: iairlab/e5-mistral-7b-instruct
+cache: data/selector-cache/e5-mistral-7b-instruct.json
+min_similarity: 0.70
+top_k: 8

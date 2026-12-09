@@ -1,0 +1,166 @@
+"""Evaluate the four selector variants against one manual reference set."""
+
+import argparse
+import json
+from pathlib import Path
+from typing import Literal, Protocol
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+from decomp_judge.embedding_selector import (
+    EmbeddingConfig,
+    OpenAIEmbeddingClient,
+    load_or_create_selector,
+)
+from decomp_judge.facet_router import load_or_create_router
+from decomp_judge.faceted_selector import FacetedRequirementSelector
+from decomp_judge.functional_taxonomy import FunctionalTaxonomy, load_taxonomy, templates_for_facets
+from decomp_judge.qwen_router import OpenAIChatClient, QwenFacetRouter
+from decomp_judge.requirement_selector import SelectedTemplate, build_selector
+from decomp_judge.selector_evaluation import compare, metrics
+from decomp_judge.selector_gold import load_selector_gold
+
+
+class StudyConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    bank: Path
+    taxonomy: Path
+    development_gold: Path
+    test_gold: Path
+    source: Path
+    api_base: str
+    embedding_model: str
+    qwen_model: str
+    min_similarity: float = Field(ge=-1, le=1)
+    top_k: int = Field(ge=1)
+    facet_min_similarity: float = Field(ge=-1, le=1)
+    facet_top_k: int = Field(ge=1)
+    facet_boost: float = Field(ge=0)
+
+
+class ClientSelectable(Protocol):
+    def select(
+        self,
+        query: str,
+        client: OpenAIEmbeddingClient,
+        *,
+        score_boosts: dict[str, float] | None = None,
+    ) -> list[SelectedTemplate]: ...
+
+
+class Selectable(Protocol):
+    def select(self, query: str) -> list[SelectedTemplate]: ...
+
+
+def load_config(path: Path) -> StudyConfig:
+    return StudyConfig.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+class E5Adapter:
+    def __init__(self, selector: ClientSelectable, client: OpenAIEmbeddingClient) -> None:
+        self.selector, self.client = selector, client
+
+    def select(self, query: str) -> list[SelectedTemplate]:
+        return self.selector.select(query, self.client)
+
+
+class FacetAdapter:
+    def __init__(self, selector: FacetedRequirementSelector, client: OpenAIEmbeddingClient) -> None:
+        self.selector, self.client = selector, client
+
+    def select(self, query: str) -> list[SelectedTemplate]:
+        selected, _facets = self.selector.select(query, self.client)
+        return selected
+
+
+class QwenAdapter:
+    def __init__(
+        self,
+        selector: ClientSelectable,
+        taxonomy: FunctionalTaxonomy,
+        embed: OpenAIEmbeddingClient,
+        chat: OpenAIChatClient,
+        boost: float,
+    ) -> None:
+        self.selector, self.taxonomy, self.embed, self.chat, self.boost = (
+            selector,
+            taxonomy,
+            embed,
+            chat,
+            boost,
+        )
+
+    def select(self, query: str) -> list[SelectedTemplate]:
+        facets = QwenFacetRouter(self.taxonomy).route(query, self.chat)
+        boosted = templates_for_facets(self.taxonomy, {item.facet_id for item in facets})
+        return self.selector.select(
+            query, self.embed, score_boosts={item: self.boost for item in boosted}
+        )
+
+
+def evaluate(
+    config: StudyConfig, split: Literal["development", "test"]
+) -> dict[str, dict[str, float]]:
+    gold = load_selector_gold(
+        config.development_gold if split == "development" else config.test_gold,
+        config.bank,
+        config.source,
+    )
+    embed = OpenAIEmbeddingClient(api_base=config.api_base, model=config.embedding_model)
+    base = load_or_create_selector(
+        EmbeddingConfig(
+            bank=config.bank,
+            api_base=config.api_base,
+            model=config.embedding_model,
+            cache=Path("data/selector-cache/bank-e5.json"),
+            min_similarity=config.min_similarity,
+            top_k=config.top_k,
+        ),
+        embed,
+    )
+    taxonomy = load_taxonomy(config.taxonomy, config.bank)
+    router = load_or_create_router(
+        taxonomy,
+        model=config.embedding_model,
+        api_base=config.api_base,
+        cache=Path("data/selector-cache/facets-e5.json"),
+        min_similarity=config.facet_min_similarity,
+        top_k=config.facet_top_k,
+        client=embed,
+    )
+    variants: dict[str, Selectable] = {
+        "rules_tfidf": build_selector(config.bank, min_similarity=1.0, top_k=config.top_k),
+        "global_e5": E5Adapter(base, embed),
+        "facet_e5": FacetAdapter(
+            FacetedRequirementSelector(base, router, taxonomy, facet_boost=config.facet_boost),
+            embed,
+        ),
+        "qwen_facet_e5": QwenAdapter(
+            base,
+            taxonomy,
+            embed,
+            OpenAIChatClient(api_base=config.api_base, model=config.qwen_model),
+            config.facet_boost,
+        ),
+    }
+    return {
+        name: metrics(compare(selector, gold, config.source)) for name, selector in variants.items()
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path("configs/selector-study.yaml"))
+    parser.add_argument("--split", choices=("development", "test"), required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    result = evaluate(load_config(args.config), args.split)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    main()
