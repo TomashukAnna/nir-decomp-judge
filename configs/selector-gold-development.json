@@ -6,6 +6,37 @@
       "history.action_persistence",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "account.view_own_information",
+      "auth.login",
+      "auth.registration",
+      "account.edit_profile",
+      "collection.browse",
+      "cart.add",
+      "checkout.create_order",
+      "payment.pay",
+      "workflow.status_transition",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "account.access",
+      "page.branding"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "file.download",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "explicit_template_ids": [
+      "auth.login",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Игровой процесс Whac-A-Mole: участие пользователя и корректная реакция на игровые действия.",
       "Получение игровых наград по результатам игры, а не статичный показ вознаграждения.",
@@ -23,6 +54,33 @@
       "data.realtime_refresh",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "auth.login",
+      "collection.browse",
+      "payment.pay",
+      "workflow.status_transition",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "collection.browse",
+      "entity.details",
+      "form.submit",
+      "ui.responsive",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "statistics.view",
+      "history.view",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Сбор и интеллектуальный анализ данных пандемии.",
       "Визуализация данных именно графиками и картами, включая числа заражённых, умерших и выздоровевших; statistics.view не гарантирует эти представления."
@@ -35,6 +93,30 @@
       "data.realtime_refresh",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "payment.pay",
+      "statistics.view",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "payment.pay",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Актуальные валютные курсы: отдельная проверка значений и источника, а не только обновления экрана.",
       "Ручное совершение торговых сделок, автоматическая торговля и copy trading; карточка оплаты заказа их не покрывает.",
@@ -51,6 +133,33 @@
       "result.input_traceability",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.details",
+      "entity.create",
+      "form.submit",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "explicit_template_ids": [
+      "auth.login",
+      "collection.browse",
+      "data.export",
+      "cart.add",
+      "payment.pay",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "form.submit",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Автоматическое построение структуры формы по введённому JSON.",
       "Поддержка текстовых полей, select и checkbox с сохранением соответствия JSON-конфигурации.",
@@ -65,6 +174,35 @@
       "content.preview",
       "result.input_traceability",
       "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "account.edit_profile",
+      "collection.browse",
+      "entity.details",
+      "checkout.create_order",
+      "payment.pay",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "account.access",
+      "account.view_own_information"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "collection.browse",
+      "page.branding",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "file.upload",
+      "content.preview",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
     ],
     "uncovered_aspects": [
       "Рендеринг и двумерной, и трёхмерной графики с использованием WebGL.",
@@ -82,6 +220,16 @@
       "statistics.view",
       "result.input_traceability",
       "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "entity.create",
+      "entity.update",
+      "data.persistence",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
     ],
     "uncovered_aspects": [
       "Визуальное создание приложений баз данных и управление схемами, включая структуры таблиц.",
@@ -102,6 +250,16 @@
       "statistics.view",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.update",
+      "entity.delete",
+      "content.publish",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Управление несколькими аккаунтами Xiaohongshu и переключение между ними; это не личный профиль пользователя сайта.",
       "Настройки аккаунтов и управление разрешениями; в банке нет подходящей общей карточки управления правами.",
@@ -121,6 +279,18 @@
       "workflow.status_transition",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "messaging.send",
+      "messaging.delivery",
+      "workflow.status_transition",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Управление контактными списками и адресный выбор получателей SMS.",
       "Передача и получение именно SMS; общие messaging-карточки не гарантируют SMS-канал.",
@@ -139,6 +309,18 @@
       "result.input_traceability",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.create",
+      "messaging.send",
+      "messaging.delivery",
+      "progress.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
     "uncovered_aspects": [
       "Написание, редактирование и рецензирование текстов виртуальным ассистентом по требованиям конкретной задачи.",
       "Услуги развития бренда и качество возвращаемого текста: результат должен решать поставленную задачу.",
@@ -152,6 +334,12 @@
       "entity.details",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "collection.browse",
+      "entity.details",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Сведения о компании, её истории, продуктах, услугах и контактах; отдельная проверка полноты этих разделов.",
       "Понятное навигационное меню и переход к требуемой информации.",
@@ -346,6 +534,16 @@
       "ui.component_color",
       "booking.create"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "payment.pay",
+      "workflow.status_transition",
+      "ui.component_color",
+      "booking.create"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Медицинская регистрация/запись в контексте услуг, а не автоматически регистрация пользовательского аккаунта.",
       "Отмена существующего медицинского приёма; checkout.cancel_order применим к заказам и не должен автоматически подменять отмену приёма.",
@@ -360,6 +558,13 @@
       "data.persistence",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "entity.create",
+      "file.upload",
+      "data.persistence",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Загрузка именно в облачное хранилище, а не локальная имитация загрузки.",
       "Запись метаданных выбранного файла в базу и их связь с загруженным объектом.",
@@ -378,6 +583,17 @@
       "history.action_persistence",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.create",
+      "entity.update",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
     "uncovered_aspects": [
       "Выполнение миграционных скриптов и фактическое изменение целевой базы.",
       "Управление версиями базы данных.",
@@ -395,6 +611,16 @@
       "data.realtime_refresh",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "auth.login",
+      "auth.registration",
+      "auth.password_reset",
+      "entity.update",
+      "notifications.event",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Управление Wi-Fi сетями, просмотр сетевого статуса и изменение сетевых настроек.",
       "Аутентификация пользователей именно в контексте управления Wi-Fi.",
@@ -412,6 +638,16 @@
       "data.realtime_refresh",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "auth.login",
+      "progress.view",
+      "workflow.status_transition",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
     "uncovered_aspects": [
       "Пошаговое сопровождение верификации приложений Google.",
       "Ввод данных Google-аккаунта и настройка Google Calendar; вход в сайт не заменяет эти действия.",
@@ -424,6 +660,10 @@
     "template_ids": [
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Конфигурация веб-фреймворка аннотациями взамен web.xml.",
       "Определение servlet, filter и других веб-компонентов с помощью аннотаций.",
@@ -445,6 +685,19 @@
       "statistics.view",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "data.persistence"
+    ],
     "uncovered_aspects": []
   },
   {
@@ -458,6 +711,18 @@
       "entity.delete",
       "data.persistence",
       "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "data.persistence"
     ],
     "uncovered_aspects": [
       "Работа именно с базами Access: просмотр содержимого таблиц и изменение записей в соответствующей базе."
@@ -474,6 +739,17 @@
       "ui.component_color",
       "booking.create"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "messaging.send",
+      "messaging.delivery",
+      "schedule.create",
+      "booking.create",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
     "uncovered_aspects": [
       "Приём входящих телефонных звонков и автоматические ответы на вопросы.",
       "Распознавание голосовых команд и выполнение соответствующих действий.",
@@ -487,6 +763,13 @@
       "ui.background_color",
       "result.input_traceability",
       "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
     ],
     "uncovered_aspects": [
       "Настройка соединений с внешними API и получение реальных данных от выбранного источника.",
@@ -502,6 +785,15 @@
       "result.input_traceability",
       "ui.component_color",
       "collection.search"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "statistics.view",
+      "collection.search",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
     ],
     "uncovered_aspects": [
       "Выявление и предсказание зависимостей между переменными и показ графов этих зависимостей.",
@@ -520,6 +812,16 @@
       "data.persistence",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "auth.login",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "data.persistence"
+    ],
     "uncovered_aspects": [
       "Редактирование всего содержимого сайта через toolbox, включая HTML, изображения и ссылки.",
       "Простой понятный интерфейс CMS: наличие CRUD само по себе этого не гарантирует.",
@@ -535,6 +837,16 @@
       "result.input_traceability",
       "ui.component_color",
       "report.generate"
+    ],
+    "explicit_template_ids": [
+      "auth.login",
+      "file.upload",
+      "statistics.view",
+      "ui.component_color",
+      "report.generate"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
     ],
     "uncovered_aspects": [
       "Управление банками вопросов с поддержкой разных типов и уровней сложности.",
@@ -556,6 +868,19 @@
       "result.input_traceability",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.details",
+      "data.persistence",
+      "statistics.view",
+      "ui.responsive",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
     "uncovered_aspects": [
       "Прохождение компьютерных и мобильных экзаменов, включая process assessment.",
       "Планы аттестации и самостоятельное тестирование.",
@@ -571,6 +896,15 @@
       "result.input_traceability",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "file.upload",
+      "data.convert",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
     "uncovered_aspects": [
       "Обрезка аудио по выбранным началу и концу фрагмента.",
       "Изменение громкости аудио.",
@@ -584,6 +918,12 @@
       "data.realtime_refresh",
       "ui.component_color"
     ],
+    "explicit_template_ids": [
+      "collection.browse",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
     "uncovered_aspects": [
       "Воспроизведение музыки и видео в автомобильной мультимедийной системе.",
       "Навигация, актуальные сведения о дорожном движении и прогноз погоды.",
