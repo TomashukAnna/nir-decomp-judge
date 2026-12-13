@@ -3,11 +3,14 @@
 import argparse
 import json
 from pathlib import Path
-from typing import Literal, Protocol
+from time import perf_counter
+from typing import Literal, Protocol, cast
 
+import mlflow
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from decomp_judge.devai_smoke import TrackingSettings, committed_version
 from decomp_judge.embedding_cache import CachedEmbeddingClient
 from decomp_judge.embedding_selector import (
     EmbeddingClient,
@@ -40,6 +43,8 @@ class StudyConfig(BaseModel):
     facet_min_similarity: float = Field(ge=-1, le=1)
     facet_top_k: int = Field(ge=1)
     facet_boost: float = Field(ge=0)
+    issue: int = Field(ge=0)
+    pr: str = Field(min_length=1)
 
 
 class ClientSelectable(Protocol):
@@ -184,17 +189,92 @@ def implicit_metrics(rows: list[Comparison], gold: list[SelectorGoldItem]) -> di
     }
 
 
+def flatten_metrics(result: dict[str, object]) -> dict[str, float]:
+    """Prefix metrics by selector variant for one unambiguous MLflow run."""
+    flattened: dict[str, float] = {}
+    for variant, payload in result.items():
+        record = cast(dict[str, object], payload)
+        summary = cast(dict[str, float], record["metrics"])
+        for name, value in summary.items():
+            flattened[f"{variant}.{name}"] = value
+    return flattened
+
+
+def run_tracked(config_path: Path, split: Literal["development", "test"], output: Path) -> str:
+    """Evaluate all selector variants and save one traceable MLflow result."""
+    commit, branch = committed_version()
+    config_text = config_path.read_text(encoding="utf-8")
+    config = load_config(config_path)
+    settings = TrackingSettings()
+    if output.exists():
+        raise FileExistsError(f"Refusing to overwrite: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    mlflow.set_tracking_uri(settings.mlflow_tracking_uri)
+    mlflow.set_experiment(settings.mlflow_experiment_name)
+    with mlflow.start_run(run_name=f"{branch}-selector-study-{split}") as active:
+        run_id = str(active.info.run_id)
+        mlflow.set_tags(
+            {
+                "stage": "development" if split == "development" else "final",
+                "dataset": f"WebGen-Bench train selector {split} reference",
+                "model_family": "rules-tfidf,e5,qwen-router",
+                "pr": config.pr,
+                "issue": str(config.issue),
+                "commit": commit,
+                "mlflow.note.content": (
+                    "Selector comparison. Each variant receives only the specification and "
+                    "requirement bank; manual labels are used only for scoring."
+                ),
+            }
+        )
+        mlflow.log_params(
+            {
+                "commit": commit,
+                "seed": settings.seed,
+                "split": split,
+                "bank": str(config.bank),
+                "taxonomy": str(config.taxonomy),
+                "gold": str(
+                    config.development_gold if split == "development" else config.test_gold
+                ),
+                "embedding_model": config.embedding_model,
+                "qwen_model": config.qwen_model,
+                "min_similarity": config.min_similarity,
+                "top_k": config.top_k,
+                "facet_min_similarity": config.facet_min_similarity,
+                "facet_top_k": config.facet_top_k,
+                "facet_boost": config.facet_boost,
+            }
+        )
+        mlflow.log_text(config_text, "inputs/config.yaml")
+        started = perf_counter()
+        result = evaluate(config, split)
+        metrics_payload = flatten_metrics(result)
+        metrics_payload["selector_study.seconds"] = perf_counter() - started
+        mlflow.log_metrics(metrics_payload)
+        payload = {
+            "run_id": run_id,
+            "commit": commit,
+            "config_path": str(config_path),
+            "split": split,
+            "seed": settings.seed,
+            "results": result,
+        }
+        output.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        mlflow.log_dict(payload, "outputs/selector-study.json")
+        return run_id
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/selector-study.yaml"))
     parser.add_argument("--split", choices=("development", "test"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    result = evaluate(load_config(args.config), args.split)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    print(f"MLflow run: {run_tracked(args.config, args.split, args.output)}")
 
 
 if __name__ == "__main__":

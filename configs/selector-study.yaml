@@ -12,3 +12,5 @@ top_k: 8
 facet_min_similarity: 0.70
 facet_top_k: 3
 facet_boost: 0.08
+issue: 0
+pr: not-opened
