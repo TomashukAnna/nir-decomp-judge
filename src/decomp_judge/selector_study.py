@@ -21,7 +21,7 @@ from decomp_judge.embedding_selector import (
 from decomp_judge.facet_router import load_or_create_router
 from decomp_judge.faceted_selector import FacetedRequirementSelector
 from decomp_judge.functional_taxonomy import FunctionalTaxonomy, load_taxonomy, templates_for_facets
-from decomp_judge.qwen_router import OpenAIChatClient, QwenFacetRouter
+from decomp_judge.qwen_router import CachedChatClient, ChatClient, OpenAIChatClient, QwenFacetRouter
 from decomp_judge.requirement_selector import SelectedTemplate, build_selector
 from decomp_judge.selector_evaluation import Comparison, compare, metrics
 from decomp_judge.selector_gold import SelectorGoldItem, load_selector_gold
@@ -39,6 +39,10 @@ class StudyConfig(BaseModel):
     qwen_model: str
     embedding_cache: Path
     timeout_seconds: float = Field(default=1500, gt=0)
+    qwen_max_tokens: int = Field(default=16384, gt=0)
+    qwen_max_attempts: int = Field(default=3, gt=0)
+    qwen_retry_seconds: float = Field(default=120, gt=0)
+    qwen_cache: Path
     min_similarity: float = Field(ge=-1, le=1)
     top_k: int = Field(ge=1)
     facet_min_similarity: float = Field(ge=-1, le=1)
@@ -89,7 +93,7 @@ class QwenAdapter:
         selector: ClientSelectable,
         taxonomy: FunctionalTaxonomy,
         embed: EmbeddingClient,
-        chat: OpenAIChatClient,
+        chat: ChatClient,
         boost: float,
     ) -> None:
         self.selector, self.taxonomy, self.embed, self.chat, self.boost = (
@@ -106,6 +110,11 @@ class QwenAdapter:
         return self.selector.select(
             query, self.embed, score_boosts={item: self.boost for item in boosted}
         )
+
+    def statistics(self) -> dict[str, float]:
+        """Expose Qwen request and cache statistics when available."""
+        statistics = getattr(self.chat, "statistics", None)
+        return statistics() if callable(statistics) else {}
 
 
 def evaluate(
@@ -156,15 +165,24 @@ def evaluate(
         ),
     }
     if include_qwen:
+        qwen = CachedChatClient(
+            OpenAIChatClient(
+                api_base=config.api_base,
+                model=config.qwen_model,
+                max_tokens=config.qwen_max_tokens,
+                timeout_seconds=config.timeout_seconds,
+                max_attempts=config.qwen_max_attempts,
+                retry_seconds=config.qwen_retry_seconds,
+            ),
+            model=config.qwen_model,
+            api_base=config.api_base,
+            path=config.qwen_cache,
+        )
         variants["qwen_facet_e5"] = QwenAdapter(
             base,
             taxonomy,
             embed,
-            OpenAIChatClient(
-                api_base=config.api_base,
-                model=config.qwen_model,
-                timeout_seconds=config.timeout_seconds,
-            ),
+            qwen,
             config.facet_boost,
         )
     results: dict[str, object] = {}
@@ -172,10 +190,13 @@ def evaluate(
         rows = compare(selector, gold, config.source)
         summary = metrics(rows)
         summary.update(implicit_metrics(rows, gold))
-        results[name] = {
+        record: dict[str, object] = {
             "metrics": summary,
             "comparisons": [row.__dict__ for row in rows],
         }
+        if isinstance(selector, QwenAdapter):
+            record["router_statistics"] = selector.statistics()
+        results[name] = record
     return results
 
 
@@ -250,6 +271,9 @@ def run_tracked(config_path: Path, split: Literal["development", "test"], output
                 "embedding_model": config.embedding_model,
                 "qwen_model": config.qwen_model,
                 "timeout_seconds": config.timeout_seconds,
+                "qwen_max_tokens": config.qwen_max_tokens,
+                "qwen_max_attempts": config.qwen_max_attempts,
+                "qwen_retry_seconds": config.qwen_retry_seconds,
                 "min_similarity": config.min_similarity,
                 "top_k": config.top_k,
                 "facet_min_similarity": config.facet_min_similarity,
@@ -271,6 +295,11 @@ def run_tracked(config_path: Path, split: Literal["development", "test"], output
             mlflow.set_tag("request_error_type", diagnostic["error_type"])
             raise RuntimeError(f"Selector study failed; see MLflow run {run_id}") from exc
         metrics_payload = flatten_metrics(result)
+        qwen_record = cast(dict[str, object], result.get("qwen_facet_e5", {}))
+        qwen_statistics = cast(dict[str, float], qwen_record.get("router_statistics", {}))
+        metrics_payload.update(
+            {f"qwen_router.{name}": value for name, value in qwen_statistics.items()}
+        )
         metrics_payload["selector_study.seconds"] = perf_counter() - started
         mlflow.log_metrics(metrics_payload)
         payload = {
