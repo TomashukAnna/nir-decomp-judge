@@ -3,10 +3,21 @@
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from decomp_judge.requirement_templates import Template, load_bank
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Build one JSON object and reject keys that JSON would otherwise overwrite."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
 
 
 class SelectorGoldItem(BaseModel):
@@ -23,7 +34,8 @@ class SelectorGoldItem(BaseModel):
 
 def load_selector_gold(path: Path, bank_path: Path, source_path: Path) -> list[SelectorGoldItem]:
     """Load a reference set that is independent from template source tasks."""
-    items = [SelectorGoldItem.model_validate(row) for row in json.loads(path.read_text("utf-8"))]
+    raw = json.loads(path.read_text("utf-8"), object_pairs_hook=_reject_duplicate_keys)
+    items = [SelectorGoldItem.model_validate(row) for row in raw]
     if len(items) != len({item.task_id for item in items}):
         raise ValueError("Selector gold needs unique task IDs")
 

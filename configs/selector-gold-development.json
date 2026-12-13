@@ -7,31 +7,6 @@
       "ui.component_color"
     ],
     "explicit_template_ids": [
-      "ui.background_color",
-      "account.view_own_information",
-      "auth.login",
-      "auth.registration",
-      "account.edit_profile",
-      "collection.browse",
-      "cart.add",
-      "checkout.create_order",
-      "payment.pay",
-      "workflow.status_transition",
-      "history.action_persistence",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [
-      "account.access",
-      "page.branding"
-    ],
-    "explicit_template_ids": [
-      "ui.background_color",
-      "file.download",
-      "statistics.view",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [],
-    "explicit_template_ids": [
       "auth.login",
       "history.action_persistence",
       "ui.component_color"
@@ -55,25 +30,6 @@
       "ui.component_color"
     ],
     "explicit_template_ids": [
-      "auth.login",
-      "collection.browse",
-      "payment.pay",
-      "workflow.status_transition",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [
-      "result.input_traceability"
-    ],
-    "explicit_template_ids": [
-      "ui.background_color",
-      "collection.browse",
-      "entity.details",
-      "form.submit",
-      "ui.responsive",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [],
-    "explicit_template_ids": [
       "ui.background_color",
       "statistics.view",
       "history.view",
@@ -95,24 +51,6 @@
     ],
     "explicit_template_ids": [
       "ui.background_color",
-      "auth.login",
-      "collection.browse",
-      "entity.create",
-      "payment.pay",
-      "statistics.view",
-      "data.realtime_refresh",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [],
-    "explicit_template_ids": [
-      "ui.background_color",
-      "payment.pay",
-      "history.action_persistence",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [],
-    "explicit_template_ids": [
-      "ui.background_color",
       "data.realtime_refresh",
       "ui.component_color"
     ],
@@ -131,35 +69,26 @@
       "ui.background_color",
       "form.submit",
       "result.input_traceability",
+      "form.autosave",
+      "form.dependent_fields_update",
+      "form.email_format",
+      "form.required_fields",
+      "ui.responsive",
       "ui.component_color"
     ],
-    "explicit_template_ids": [
-      "ui.background_color",
-      "auth.login",
-      "collection.browse",
-      "entity.details",
-      "entity.create",
-      "form.submit",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [],
-    "explicit_template_ids": [
-      "auth.login",
-      "collection.browse",
-      "data.export",
-      "cart.add",
-      "payment.pay",
-      "result.input_traceability",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [],
     "explicit_template_ids": [
       "ui.background_color",
       "form.submit",
       "result.input_traceability",
       "ui.component_color"
     ],
-    "implicit_template_ids": [],
+    "implicit_template_ids": [
+      "form.autosave",
+      "form.dependent_fields_update",
+      "form.email_format",
+      "form.required_fields",
+      "ui.responsive"
+    ],
     "uncovered_aspects": [
       "Автоматическое построение структуры формы по введённому JSON.",
       "Поддержка текстовых полей, select и checkbox с сохранением соответствия JSON-конфигурации.",
@@ -175,26 +104,6 @@
       "result.input_traceability",
       "ui.component_color"
     ],
-    "explicit_template_ids": [
-      "ui.background_color",
-      "account.edit_profile",
-      "collection.browse",
-      "entity.details",
-      "checkout.create_order",
-      "payment.pay",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [
-      "account.access",
-      "account.view_own_information"
-    ],
-    "explicit_template_ids": [
-      "ui.background_color",
-      "collection.browse",
-      "page.branding",
-      "ui.component_color"
-    ],
-    "implicit_template_ids": [],
     "explicit_template_ids": [
       "ui.background_color",
       "file.upload",
@@ -332,6 +241,7 @@
     "template_ids": [
       "collection.browse",
       "entity.details",
+      "page.branding",
       "ui.component_color"
     ],
     "explicit_template_ids": [
@@ -339,7 +249,9 @@
       "entity.details",
       "ui.component_color"
     ],
-    "implicit_template_ids": [],
+    "implicit_template_ids": [
+      "page.branding"
+    ],
     "uncovered_aspects": [
       "Сведения о компании, её истории, продуктах, услугах и контактах; отдельная проверка полноты этих разделов.",
       "Понятное навигационное меню и переход к требуемой информации.",
@@ -555,6 +467,7 @@
     "template_ids": [
       "entity.create",
       "file.upload",
+      "file.download",
       "data.persistence",
       "ui.component_color"
     ],
@@ -564,7 +477,9 @@
       "data.persistence",
       "ui.component_color"
     ],
-    "implicit_template_ids": [],
+    "implicit_template_ids": [
+      "file.download"
+    ],
     "uncovered_aspects": [
       "Загрузка именно в облачное хранилище, а не локальная имитация загрузки.",
       "Запись метаданных выбранного файла в базу и их связь с загруженным объектом.",
@@ -606,6 +521,10 @@
       "auth.login",
       "auth.registration",
       "auth.password_reset",
+      "account.access",
+      "account.change_password",
+      "entity.create",
+      "ui.responsive",
       "entity.update",
       "notifications.event",
       "data.realtime_refresh",
@@ -620,7 +539,12 @@
       "data.realtime_refresh",
       "ui.component_color"
     ],
-    "implicit_template_ids": [],
+    "implicit_template_ids": [
+      "account.access",
+      "account.change_password",
+      "entity.create",
+      "ui.responsive"
+    ],
     "uncovered_aspects": [
       "Управление Wi-Fi сетями, просмотр сетевого статуса и изменение сетевых настроек.",
       "Аутентификация пользователей именно в контексте управления Wi-Fi.",
@@ -658,12 +582,15 @@
   {
     "task_id": "005193",
     "template_ids": [
+      "ui.responsive",
       "ui.component_color"
     ],
     "explicit_template_ids": [
       "ui.component_color"
     ],
-    "implicit_template_ids": [],
+    "implicit_template_ids": [
+      "ui.responsive"
+    ],
     "uncovered_aspects": [
       "Конфигурация веб-фреймворка аннотациями взамен web.xml.",
       "Определение servlet, filter и других веб-компонентов с помощью аннотаций.",
@@ -705,6 +632,7 @@
     "template_ids": [
       "ui.background_color",
       "auth.login",
+      "account.access",
       "collection.browse",
       "entity.create",
       "entity.update",
@@ -722,7 +650,8 @@
       "ui.component_color"
     ],
     "implicit_template_ids": [
-      "data.persistence"
+      "data.persistence",
+      "account.access"
     ],
     "uncovered_aspects": [
       "Работа именно с базами Access: просмотр содержимого таблиц и изменение записей в соответствующей базе."
@@ -762,6 +691,8 @@
     "template_ids": [
       "ui.background_color",
       "result.input_traceability",
+      "entity.create",
+      "ui.responsive",
       "ui.component_color"
     ],
     "explicit_template_ids": [
@@ -769,7 +700,9 @@
       "ui.component_color"
     ],
     "implicit_template_ids": [
-      "result.input_traceability"
+      "result.input_traceability",
+      "entity.create",
+      "ui.responsive"
     ],
     "uncovered_aspects": [
       "Настройка соединений с внешними API и получение реальных данных от выбранного источника.",
@@ -916,6 +849,7 @@
     "template_ids": [
       "collection.browse",
       "data.realtime_refresh",
+      "ui.responsive",
       "ui.component_color"
     ],
     "explicit_template_ids": [
@@ -923,7 +857,9 @@
       "data.realtime_refresh",
       "ui.component_color"
     ],
-    "implicit_template_ids": [],
+    "implicit_template_ids": [
+      "ui.responsive"
+    ],
     "uncovered_aspects": [
       "Воспроизведение музыки и видео в автомобильной мультимедийной системе.",
       "Навигация, актуальные сведения о дорожном движении и прогноз погоды.",
