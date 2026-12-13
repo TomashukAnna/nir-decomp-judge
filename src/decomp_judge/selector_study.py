@@ -38,7 +38,7 @@ class StudyConfig(BaseModel):
     embedding_model: str
     qwen_model: str
     embedding_cache: Path
-    timeout_seconds: float = Field(default=60, gt=0)
+    timeout_seconds: float = Field(default=1500, gt=0)
     min_similarity: float = Field(ge=-1, le=1)
     top_k: int = Field(ge=1)
     facet_min_similarity: float = Field(ge=-1, le=1)
@@ -259,7 +259,17 @@ def run_tracked(config_path: Path, split: Literal["development", "test"], output
         )
         mlflow.log_text(config_text, "inputs/config.yaml")
         started = perf_counter()
-        result = evaluate(config, split)
+        try:
+            result = evaluate(config, split)
+        except Exception as exc:
+            diagnostic = {
+                "error_type": type(exc).__name__,
+                "detail": str(exc)[:2000],
+                "seconds": perf_counter() - started,
+            }
+            mlflow.log_dict(diagnostic, "outputs/request-error.json")
+            mlflow.set_tag("request_error_type", diagnostic["error_type"])
+            raise RuntimeError(f"Selector study failed; see MLflow run {run_id}") from exc
         metrics_payload = flatten_metrics(result)
         metrics_payload["selector_study.seconds"] = perf_counter() - started
         mlflow.log_metrics(metrics_payload)
