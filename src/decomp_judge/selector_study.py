@@ -202,7 +202,7 @@ def flatten_metrics(result: dict[str, object]) -> dict[str, float]:
 
 def run_tracked(config_path: Path, split: Literal["development", "test"], output: Path) -> str:
     """Evaluate all selector variants and save one traceable MLflow result."""
-    commit, branch = committed_version()
+    commit, branch = committed_version(allow_untracked_under=(Path("results"),))
     config_text = config_path.read_text(encoding="utf-8")
     config = load_config(config_path)
     settings = TrackingSettings()
