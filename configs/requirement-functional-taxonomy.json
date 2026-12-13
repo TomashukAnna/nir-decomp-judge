@@ -1,0 +1,122 @@
+{
+  "version": "0.1",
+  "facets": [
+    {
+      "id": "access_identity",
+      "title": "Идентификация и доступ",
+      "description": "User identity, authentication, profiles, roles, and access restrictions."
+    },
+    {
+      "id": "information_discovery",
+      "title": "Просмотр и поиск информации",
+      "description": "Browsing collections, viewing details, searching, filtering, and sorting information."
+    },
+    {
+      "id": "data_lifecycle",
+      "title": "Жизненный цикл данных",
+      "description": "Creating, editing, deleting, and retaining domain records or objects."
+    },
+    {
+      "id": "data_entry_validation",
+      "title": "Ввод и валидация данных",
+      "description": "Submitting forms, required fields, input constraints, and validation feedback."
+    },
+    {
+      "id": "files_data_exchange",
+      "title": "Файлы и обмен данными",
+      "description": "Uploading, downloading, exporting, importing, or converting files and data."
+    },
+    {
+      "id": "content_social",
+      "title": "Контент и социальное взаимодействие",
+      "description": "Publishing content, favorites, previews, and community participation."
+    },
+    {
+      "id": "communication_collaboration",
+      "title": "Коммуникация и совместная работа",
+      "description": "Joining groups, messaging, delivery, notifications, and collaboration."
+    },
+    {
+      "id": "transactions_booking",
+      "title": "Транзакции и бронирование",
+      "description": "Shopping carts, orders, payments, reservations, cancellations, and booking."
+    },
+    {
+      "id": "workflow_management",
+      "title": "Процессы и управление работой",
+      "description": "Statuses, histories, action persistence, and management workflows."
+    },
+    {
+      "id": "planning_progress",
+      "title": "Планирование и прогресс",
+      "description": "Schedules, appointments, goals, sessions, and progress tracking."
+    },
+    {
+      "id": "analytics_reporting",
+      "title": "Аналитика и отчётность",
+      "description": "Statistics, metrics, reports, drill-down views, and data analysis."
+    },
+    {
+      "id": "interface_presentation",
+      "title": "Представление интерфейса",
+      "description": "Visible branding, colors, responsive layout, and interface presentation."
+    }
+  ],
+  "template_facets": {
+    "ui.background_color": ["interface_presentation"],
+    "ui.component_color": ["interface_presentation"],
+    "page.branding": ["interface_presentation"],
+    "ui.responsive": ["interface_presentation"],
+    "account.access": ["access_identity"],
+    "account.view_own_information": ["access_identity", "information_discovery"],
+    "account.edit_profile": ["access_identity", "data_lifecycle"],
+    "account.change_password": ["access_identity"],
+    "auth.login": ["access_identity"],
+    "auth.registration": ["access_identity"],
+    "auth.password_reset": ["access_identity"],
+    "permissions.private_resource_access": ["access_identity"],
+    "collection.browse": ["information_discovery"],
+    "entity.details": ["information_discovery"],
+    "collection.search": ["information_discovery"],
+    "collection.filter_by_field": ["information_discovery"],
+    "collection.sort": ["information_discovery"],
+    "entity.create": ["data_lifecycle"],
+    "entity.update": ["data_lifecycle"],
+    "entity.delete": ["data_lifecycle"],
+    "data.persistence": ["data_lifecycle", "workflow_management"],
+    "form.submit": ["data_entry_validation"],
+    "form.required_fields": ["data_entry_validation"],
+    "form.email_format": ["data_entry_validation"],
+    "form.validation_feedback": ["data_entry_validation"],
+    "form.autosave": ["data_entry_validation", "workflow_management"],
+    "form.dependent_fields_update": ["data_entry_validation"],
+    "form.state_restore": ["data_entry_validation", "workflow_management"],
+    "file.upload": ["files_data_exchange"],
+    "file.download": ["files_data_exchange"],
+    "data.export": ["files_data_exchange"],
+    "data.convert": ["files_data_exchange"],
+    "result.input_traceability": ["files_data_exchange", "analytics_reporting"],
+    "content.publish": ["content_social"],
+    "content.favorites": ["content_social"],
+    "content.preview": ["content_social"],
+    "group.join": ["communication_collaboration"],
+    "messaging.send": ["communication_collaboration"],
+    "messaging.delivery": ["communication_collaboration"],
+    "notifications.event": ["communication_collaboration"],
+    "cart.add": ["transactions_booking"],
+    "cart.change_quantity": ["transactions_booking"],
+    "checkout.create_order": ["transactions_booking"],
+    "checkout.cancel_order": ["transactions_booking"],
+    "payment.pay": ["transactions_booking"],
+    "booking.create": ["transactions_booking", "planning_progress"],
+    "workflow.status_transition": ["workflow_management"],
+    "history.view": ["workflow_management"],
+    "history.action_persistence": ["workflow_management"],
+    "data.realtime_refresh": ["workflow_management", "communication_collaboration"],
+    "schedule.create": ["planning_progress"],
+    "progress.view": ["planning_progress"],
+    "statistics.view": ["analytics_reporting"],
+    "view.drilldown": ["analytics_reporting"],
+    "report.generate": ["analytics_reporting"]
+  }
+}

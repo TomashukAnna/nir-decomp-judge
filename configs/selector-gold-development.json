@@ -1,0 +1,871 @@
+[
+  {
+    "task_id": "000239",
+    "template_ids": [
+      "auth.login",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "auth.login",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "uncovered_aspects": [
+      "Игровой процесс Whac-A-Mole: участие пользователя и корректная реакция на игровые действия.",
+      "Получение игровых наград по результатам игры, а не статичный показ вознаграждения.",
+      "Отправка red packets другим пользователям; это не обычное сообщение и не оплата заказа.",
+      "Мобильный способ авторизации; общий auth.login не проверяет специфику mobile authorization.",
+      "Фон amber: название не задаёт однозначный RGB; нужна согласованная трактовка цвета."
+    ]
+  },
+  {
+    "task_id": "000835",
+    "template_ids": [
+      "ui.background_color",
+      "statistics.view",
+      "history.view",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "statistics.view",
+      "history.view",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "uncovered_aspects": [
+      "Сбор и интеллектуальный анализ данных пандемии.",
+      "Визуализация данных именно графиками и картами, включая числа заражённых, умерших и выздоровевших; statistics.view не гарантирует эти представления."
+    ]
+  },
+  {
+    "task_id": "001253",
+    "template_ids": [
+      "ui.background_color",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "uncovered_aspects": [
+      "Актуальные валютные курсы: отдельная проверка значений и источника, а не только обновления экрана.",
+      "Ручное совершение торговых сделок, автоматическая торговля и copy trading; карточка оплаты заказа их не покрывает.",
+      "Разделение возможностей трейдеров, администраторов и сотрудников поддержки.",
+      "Управление пользователями и записями транзакций: конкретные действия не перечислены; entity.update/delete не должны навязываться автоматически.",
+      "Работа поддержки: помощь пользователям и решение обращений."
+    ]
+  },
+  {
+    "task_id": "001483",
+    "template_ids": [
+      "ui.background_color",
+      "form.submit",
+      "result.input_traceability",
+      "form.autosave",
+      "form.dependent_fields_update",
+      "form.email_format",
+      "form.required_fields",
+      "ui.responsive",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "form.submit",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "form.autosave",
+      "form.dependent_fields_update",
+      "form.email_format",
+      "form.required_fields",
+      "ui.responsive"
+    ],
+    "uncovered_aspects": [
+      "Автоматическое построение структуры формы по введённому JSON.",
+      "Поддержка текстовых полей, select и checkbox с сохранением соответствия JSON-конфигурации.",
+      "Обработка отправленных данных формы; отправка не доказывает корректную обработку."
+    ]
+  },
+  {
+    "task_id": "001604",
+    "template_ids": [
+      "ui.background_color",
+      "file.upload",
+      "content.preview",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "file.upload",
+      "content.preview",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Рендеринг и двумерной, и трёхмерной графики с использованием WebGL.",
+      "Настройка освещения, материалов и цветов с изменением отображаемой модели.",
+      "Интерактивные вращение, масштабирование и панорамирование.",
+      "Предпросмотр должен обновляться при настройке рендера в реальном времени; это не просто обновление представления при изменении данных."
+    ]
+  },
+  {
+    "task_id": "001983",
+    "template_ids": [
+      "entity.create",
+      "entity.update",
+      "data.persistence",
+      "statistics.view",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "entity.create",
+      "entity.update",
+      "data.persistence",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Визуальное создание приложений баз данных и управление схемами, включая структуры таблиц.",
+      "Выполнение запросов к базе и обработка данных; это не обычный текстовый поиск объектов.",
+      "Создание форм как настраиваемых интерфейсов к данным и их связь с базой.",
+      "Хранение всех объектов базы: таблиц, запросов и форм; общую persistence нужно параметризовать каждым видом объекта.",
+      "Фон opal: не задано однозначное соответствие RGB."
+    ]
+  },
+  {
+    "task_id": "002127",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.update",
+      "entity.delete",
+      "content.publish",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.update",
+      "entity.delete",
+      "content.publish",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "uncovered_aspects": [
+      "Управление несколькими аккаунтами Xiaohongshu и переключение между ними; это не личный профиль пользователя сайта.",
+      "Настройки аккаунтов и управление разрешениями; в банке нет подходящей общей карточки управления правами.",
+      "Просмотр аналитических отчётов: report.generate требует генерацию, которой ТЗ не требует."
+    ]
+  },
+  {
+    "task_id": "002379",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "messaging.send",
+      "messaging.delivery",
+      "workflow.status_transition",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "messaging.send",
+      "messaging.delivery",
+      "workflow.status_transition",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [],
+    "uncovered_aspects": [
+      "Управление контактными списками и адресный выбор получателей SMS.",
+      "Передача и получение именно SMS; общие messaging-карточки не гарантируют SMS-канал.",
+      "Отслеживание статуса отправленного SMS: статус должен относиться к конкретному сообщению, а не быть фиксированным бейджем."
+    ]
+  },
+  {
+    "task_id": "002508",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.create",
+      "messaging.send",
+      "messaging.delivery",
+      "progress.view",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.create",
+      "messaging.send",
+      "messaging.delivery",
+      "progress.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Написание, редактирование и рецензирование текстов виртуальным ассистентом по требованиям конкретной задачи.",
+      "Услуги развития бренда и качество возвращаемого текста: результат должен решать поставленную задачу.",
+      "Управление проектами; отдельные операции над проектом не перечислены и не должны придумываться."
+    ]
+  },
+  {
+    "task_id": "002621",
+    "template_ids": [
+      "collection.browse",
+      "entity.details",
+      "page.branding",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "collection.browse",
+      "entity.details",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "page.branding"
+    ],
+    "uncovered_aspects": [
+      "Сведения о компании, её истории, продуктах, услугах и контактах; отдельная проверка полноты этих разделов.",
+      "Понятное навигационное меню и переход к требуемой информации.",
+      "Возможность связаться с компанией через указанные контакты; форма и чат не обязательны.",
+      "Фон melon: нет однозначного RGB в ТЗ."
+    ]
+  },
+  {
+    "task_id": "002677",
+    "template_ids": [
+      "ui.background_color",
+      "file.download",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Hero-секция, представляющая приложение для чтения книг.",
+      "Слоган, раскрывающий уникальные особенности, и описание преимуществ приложения.",
+      "Показ количества скачиваний и аналитики производительности именно представляемого приложения."
+    ]
+  },
+  {
+    "task_id": "002712",
+    "template_ids": [
+      "ui.background_color",
+      "collection.browse",
+      "entity.details",
+      "form.submit",
+      "ui.responsive",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Наличие главной страницы, страниц продуктов, About us и Contact us.",
+      "Рабочая навигация между предусмотренными страницами; отдельные сведения о продукте не заменяют структуру сайта."
+    ]
+  },
+  {
+    "task_id": "002983",
+    "template_ids": [
+      "ui.background_color",
+      "payment.pay",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Приём именно офлайн-платежей и раздельное распределение средств (split settlements).",
+      "Агрегация всех способов оплаты через единый вход; в текущем банке нет карточки нескольких платёжных методов.",
+      "Модули merchant, account и daily settlement: сведения о продавцах и регистрация их транзакций.",
+      "Ежедневная сверка, обнаружение расхождений и обработка ошибок расчётов.",
+      "Гарантии транзакций: коррекция таймаутов платежа и повторные попытки возврата."
+    ]
+  },
+  {
+    "task_id": "003193",
+    "template_ids": [
+      "auth.login",
+      "collection.browse",
+      "data.export",
+      "cart.add",
+      "payment.pay",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Пользовательский ввод через предусмотренные поля для выбранных проектов; наличие и работа полей не заменяются проверкой готового PDF.",
+      "Фон peach: оттенок не определён однозначным RGB."
+    ]
+  },
+  {
+    "task_id": "003382",
+    "template_ids": [
+      "ui.background_color",
+      "collection.browse",
+      "page.branding",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Вступление в программу членства и управление членством покупателей; создание новой учётной записи ТЗ отдельно не требует.",
+      "Начисление и использование баллов.",
+      "Fission-маркетинг и участие пользователей в соответствующих акциях.",
+      "Дистрибуция и участие пользователей в распространении товаров; оформление заказа и оплата явно не заданы."
+    ]
+  },
+  {
+    "task_id": "003621",
+    "template_ids": [
+      "ui.background_color",
+      "account.access",
+      "account.view_own_information",
+      "auth.login",
+      "auth.registration",
+      "account.edit_profile",
+      "collection.browse",
+      "cart.add",
+      "checkout.create_order",
+      "payment.pay",
+      "page.branding",
+      "workflow.status_transition",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Оценка товаров покупателями; в текущем банке нет карточки публикации отзыва или оценки.",
+      "Ассортимент включает перечисленные типы товаров: повседневные товары, книги, одежду, обувь, игрушки, ПО, записи и бытовую технику."
+    ]
+  },
+  {
+    "task_id": "003678",
+    "template_ids": [
+      "auth.login",
+      "collection.browse",
+      "payment.pay",
+      "workflow.status_transition",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Обработка именно старых электронных коммерческих векселей офлайн.",
+      "Предъявление векселей к оплате и отслеживание связанных операций: общая payment.pay не покрывает предметный процесс.",
+      "Миграция и объединение данных с проверкой непрерывности и верификацией; требуется корректность результата, а не только его связь со входом.",
+      "Просмотр результатов миграции и объединения данных.",
+      "Фон eggshell: не определён однозначный RGB."
+    ]
+  },
+  {
+    "task_id": "003839",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "payment.pay",
+      "statistics.view",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Выпуск цифровых коллекционных объектов и управление ими; банк не задаёт предметные правила выпуска.",
+      "Библиотека именно собственных приобретённых коллекционных объектов и её связь с покупками.",
+      "Пользовательские сделки с коллекционными объектами: оплата покупки не покрывает весь обмен и передачу владения.",
+      "Мониторинг трафика платформы и транзакций в реальном времени."
+    ]
+  },
+  {
+    "task_id": "003918",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.details",
+      "entity.create",
+      "form.submit",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Карта и рекомендации перевозчиков по данным клиента.",
+      "Сравнение цен и услуг и выбор подходящего перевозчика.",
+      "Разные сценарии клиента и перевозчика: ввод ключевых сведений, просмотр заявок и подача ценовых предложений.",
+      "Управление собственными заказами перевозчика; конкретные операции не перечислены."
+    ]
+  },
+  {
+    "task_id": "004020",
+    "template_ids": [
+      "ui.background_color",
+      "account.access",
+      "account.view_own_information",
+      "account.edit_profile",
+      "collection.browse",
+      "entity.details",
+      "checkout.create_order",
+      "payment.pay",
+      "ui.component_color"
+    ],
+    "uncovered_aspects": [
+      "Инструменты создания интернет-магазина, а не только готовая витрина.",
+      "Немецкий, английский и испанский языки интерфейса.",
+      "Интеграции с платёжными системами и системами поставщиков.",
+      "Управление заказами: конкретные операции над существующим заказом не перечислены.",
+      "SEO и SSL; функциональные карточки покупок их не покрывают.",
+      "Описания и фотографии товаров."
+    ]
+  },
+  {
+    "task_id": "004280",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "payment.pay",
+      "workflow.status_transition",
+      "ui.component_color",
+      "booking.create"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "payment.pay",
+      "workflow.status_transition",
+      "ui.component_color",
+      "booking.create"
+    ],
+    "implicit_template_ids": [],
+    "uncovered_aspects": [
+      "Медицинская регистрация/запись в контексте услуг, а не автоматически регистрация пользовательского аккаунта.",
+      "Отмена существующего медицинского приёма; checkout.cancel_order применим к заказам и не должен автоматически подменять отмену приёма.",
+      "Контекст медицинского страхования Tianjin и Alipay mini-program."
+    ]
+  },
+  {
+    "task_id": "004515",
+    "template_ids": [
+      "entity.create",
+      "file.upload",
+      "file.download",
+      "data.persistence",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "entity.create",
+      "file.upload",
+      "data.persistence",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "file.download"
+    ],
+    "uncovered_aspects": [
+      "Загрузка именно в облачное хранилище, а не локальная имитация загрузки.",
+      "Запись метаданных выбранного файла в базу и их связь с загруженным объектом.",
+      "Поддержка нескольких типов файлов и больших файлов; численный предел размера в ТЗ не установлен.",
+      "Фон melon: нет однозначного RGB."
+    ]
+  },
+  {
+    "task_id": "004711",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.create",
+      "entity.update",
+      "result.input_traceability",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "entity.create",
+      "entity.update",
+      "history.action_persistence",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Выполнение миграционных скриптов и фактическое изменение целевой базы.",
+      "Управление версиями базы данных.",
+      "Управление разрешениями: выполнять миграции вправе только авторизованные пользователи; карточка приватных разговоров не подходит."
+    ]
+  },
+  {
+    "task_id": "004791",
+    "template_ids": [
+      "auth.login",
+      "auth.registration",
+      "auth.password_reset",
+      "account.access",
+      "account.change_password",
+      "entity.create",
+      "ui.responsive",
+      "entity.update",
+      "notifications.event",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "auth.login",
+      "auth.registration",
+      "auth.password_reset",
+      "entity.update",
+      "notifications.event",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "account.access",
+      "account.change_password",
+      "entity.create",
+      "ui.responsive"
+    ],
+    "uncovered_aspects": [
+      "Управление Wi-Fi сетями, просмотр сетевого статуса и изменение сетевых настроек.",
+      "Аутентификация пользователей именно в контексте управления Wi-Fi.",
+      "Мониторинг условий сети и уведомления об их изменениях; требуется связь сигнала с состоянием сети.",
+      "Фон platinum: не задан однозначный RGB."
+    ]
+  },
+  {
+    "task_id": "004960",
+    "template_ids": [
+      "auth.login",
+      "progress.view",
+      "workflow.status_transition",
+      "result.input_traceability",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "auth.login",
+      "progress.view",
+      "workflow.status_transition",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Пошаговое сопровождение верификации приложений Google.",
+      "Ввод данных Google-аккаунта и настройка Google Calendar; вход в сайт не заменяет эти действия.",
+      "Фактический результат проверки приложения Google, а не только индикатор прогресса.",
+      "Фон cloud white: не задан однозначный RGB."
+    ]
+  },
+  {
+    "task_id": "005193",
+    "template_ids": [
+      "ui.responsive",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "ui.responsive"
+    ],
+    "uncovered_aspects": [
+      "Конфигурация веб-фреймворка аннотациями взамен web.xml.",
+      "Определение servlet, filter и других веб-компонентов с помощью аннотаций.",
+      "Обработка аннотаций маршрутов, методов запросов и параметров.",
+      "Автоматическое сканирование и регистрация аннотаций; это не регистрация пользователя.",
+      "Фон moonstone: не задан однозначный RGB."
+    ]
+  },
+  {
+    "task_id": "005247",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "data.persistence",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "statistics.view",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "data.persistence"
+    ],
+    "uncovered_aspects": []
+  },
+  {
+    "task_id": "005496",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "account.access",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "data.persistence",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "data.persistence",
+      "account.access"
+    ],
+    "uncovered_aspects": [
+      "Работа именно с базами Access: просмотр содержимого таблиц и изменение записей в соответствующей базе."
+    ]
+  },
+  {
+    "task_id": "005592",
+    "template_ids": [
+      "ui.background_color",
+      "messaging.send",
+      "messaging.delivery",
+      "schedule.create",
+      "result.input_traceability",
+      "ui.component_color",
+      "booking.create"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "messaging.send",
+      "messaging.delivery",
+      "schedule.create",
+      "booking.create",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Приём входящих телефонных звонков и автоматические ответы на вопросы.",
+      "Распознавание голосовых команд и выполнение соответствующих действий.",
+      "Отправка SMS и ссылок именно на товары, услуги или формы; общий messaging-шаблон не гарантирует предметное содержимое и SMS-канал.",
+      "Полная расшифровка звонка и её отправка пользователю; связанный со звонком результат должен содержать весь разговор."
+    ]
+  },
+  {
+    "task_id": "005751",
+    "template_ids": [
+      "ui.background_color",
+      "result.input_traceability",
+      "entity.create",
+      "ui.responsive",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability",
+      "entity.create",
+      "ui.responsive"
+    ],
+    "uncovered_aspects": [
+      "Настройка соединений с внешними API и получение реальных данных от выбранного источника.",
+      "Управление API-запросами и выполнение соответствующих действий; конкретный набор операций не раскрыт в ТЗ.",
+      "Отображение полученных API-данных; данные не обязательно являются списком объектов."
+    ]
+  },
+  {
+    "task_id": "005922",
+    "template_ids": [
+      "ui.background_color",
+      "statistics.view",
+      "result.input_traceability",
+      "ui.component_color",
+      "collection.search"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "statistics.view",
+      "collection.search",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Выявление и предсказание зависимостей между переменными и показ графов этих зависимостей.",
+      "Байесовский вывод пропущенных значений.",
+      "Поиск именно похожих записей: обычное совпадение текста не гарантирует требуемое сходство.",
+      "Ввод и исполнение запросов к данным с корректными предсказаниями и результатами анализа."
+    ]
+  },
+  {
+    "task_id": "006122",
+    "template_ids": [
+      "auth.login",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "data.persistence",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "auth.login",
+      "entity.create",
+      "entity.update",
+      "entity.delete",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "data.persistence"
+    ],
+    "uncovered_aspects": [
+      "Редактирование всего содержимого сайта через toolbox, включая HTML, изображения и ссылки.",
+      "Простой понятный интерфейс CMS: наличие CRUD само по себе этого не гарантирует.",
+      "Фон glacier blue: не задан однозначный RGB."
+    ]
+  },
+  {
+    "task_id": "006278",
+    "template_ids": [
+      "auth.login",
+      "file.upload",
+      "statistics.view",
+      "result.input_traceability",
+      "ui.component_color",
+      "report.generate"
+    ],
+    "explicit_template_ids": [
+      "auth.login",
+      "file.upload",
+      "statistics.view",
+      "ui.component_color",
+      "report.generate"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Управление банками вопросов с поддержкой разных типов и уровней сложности.",
+      "Генерация экзаменационных работ; отчёт о баллах не заменяет генерацию теста.",
+      "Автоматическая проверка загруженных ответов и корректное начисление баллов.",
+      "Фон faint gray: не задан однозначный RGB."
+    ]
+  },
+  {
+    "task_id": "006379",
+    "template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.details",
+      "data.persistence",
+      "statistics.view",
+      "ui.responsive",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "auth.login",
+      "collection.browse",
+      "entity.details",
+      "data.persistence",
+      "statistics.view",
+      "ui.responsive",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Прохождение компьютерных и мобильных экзаменов, включая process assessment.",
+      "Планы аттестации и самостоятельное тестирование.",
+      "Сбор, накопление и повторный просмотр именно ошибочных ответов; обычная история действий не покрывает отбор ошибок."
+    ]
+  },
+  {
+    "task_id": "006536",
+    "template_ids": [
+      "ui.background_color",
+      "file.upload",
+      "data.convert",
+      "result.input_traceability",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "ui.background_color",
+      "file.upload",
+      "data.convert",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "result.input_traceability"
+    ],
+    "uncovered_aspects": [
+      "Обрезка аудио по выбранным началу и концу фрагмента.",
+      "Изменение громкости аудио.",
+      "Объединение нескольких файлов с корректным итоговым звуком; преобразование формата этого не покрывает."
+    ]
+  },
+  {
+    "task_id": "006622",
+    "template_ids": [
+      "collection.browse",
+      "data.realtime_refresh",
+      "ui.responsive",
+      "ui.component_color"
+    ],
+    "explicit_template_ids": [
+      "collection.browse",
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "implicit_template_ids": [
+      "ui.responsive"
+    ],
+    "uncovered_aspects": [
+      "Воспроизведение музыки и видео в автомобильной мультимедийной системе.",
+      "Навигация, актуальные сведения о дорожном движении и прогноз погоды.",
+      "Голосовое и жестовое управление с выполнением действий.",
+      "Настройки системы; конкретные операции управления не заданы.",
+      "Фон vanilla: не задан однозначный RGB."
+    ]
+  }
+]

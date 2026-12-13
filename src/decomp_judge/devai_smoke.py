@@ -186,7 +186,8 @@ def request_once(config: RequestConfig, messages: list[dict[str, str]], seed: in
         ) from None
 
 
-def committed_version() -> tuple[str, str]:
+def committed_version(*, allow_untracked_under: tuple[Path, ...] = ()) -> tuple[str, str]:
+    """Return the checkout identity, rejecting uncommitted experiment inputs."""
     root = Path(__file__).resolve().parents[2]
 
     def git(*args: str) -> str:
@@ -194,7 +195,16 @@ def committed_version() -> tuple[str, str]:
             ["git", *args], cwd=root, check=True, capture_output=True, text=True
         ).stdout.strip()
 
-    if git("status", "--porcelain"):
+    allowed = tuple((root / path).resolve() for path in allow_untracked_under)
+    changed = git("status", "--porcelain").splitlines()
+    blocking = []
+    for line in changed:
+        if line.startswith("?? "):
+            candidate = (root / line[3:]).resolve()
+            if any(candidate.is_relative_to(path) for path in allowed):
+                continue
+        blocking.append(line)
+    if blocking:
         raise ValueError("Commit the project changes before a real model run")
     return git("rev-parse", "HEAD"), git("branch", "--show-current")
 

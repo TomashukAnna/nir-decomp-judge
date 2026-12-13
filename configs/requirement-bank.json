@@ -406,6 +406,9 @@
     "id": "data.persistence",
     "criterion": "Сохранённые данные доступны при последующем обращении.",
     "selector_text": "Saved data persists and remains available when the user returns.",
+    "selector_patterns": [
+      "(?=.*\\b(?:add|create|edit|update|delete|manage)\\b)(?=.*\\b(?:data|database|record|information|content|page|table)\\b)"
+    ],
     "applies_when": "ТЗ или принятая разметка требует сохранение и последующее чтение данных.",
     "source_ids": [
       "webgen-train-000955-R9"
@@ -853,6 +856,9 @@
     "id": "result.input_traceability",
     "criterion": "Показанный результат относится к конкретному введённому или загруженному пользователем объекту.",
     "selector_text": "A displayed result is traceable to a specific object entered or uploaded by the user.",
+    "selector_patterns": [
+      "(?=.*\\b(?:enter|input|upload|submit)\\b)(?=.*\\b(?:analysis|convert|generate|prediction|process|report|result|verify)\\b)"
+    ],
     "applies_when": "ТЗ требует проверку, расчёт, диагностику или результат обработки входных данных.",
     "source_ids": [
       "webgen-train-001977-R5",

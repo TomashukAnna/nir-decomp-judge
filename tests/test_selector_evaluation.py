@@ -3,9 +3,11 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from decomp_judge.requirement_selector import SelectedTemplate
 from decomp_judge.selector_evaluation import Comparison, compare, load_config, metrics
-from decomp_judge.selector_gold import SelectorGoldItem
+from decomp_judge.selector_gold import SelectorGoldItem, load_selector_gold
 
 
 class StubSelector:
@@ -72,3 +74,21 @@ pr: not-opened
     )
     config = load_config(path)
     assert config.bank == Path("configs/bank.json")
+
+
+def test_gold_rejects_duplicate_json_keys(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    gold = tmp_path / "duplicate.json"
+    gold.write_text(
+        """[
+          {
+            "task_id": "000239",
+            "template_ids": ["auth.login"],
+            "template_ids": ["ui.component_color"],
+            "uncovered_aspects": []
+          }
+        ]""",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Duplicate JSON key: template_ids"):
+        load_selector_gold(gold, root / "configs/requirement-bank.json", root / "data/requirements")
