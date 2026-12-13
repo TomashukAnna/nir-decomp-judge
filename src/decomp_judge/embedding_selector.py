@@ -26,7 +26,7 @@ class EmbeddingConfig(BaseModel):
     api_base: str = Field(min_length=1)
     model: str = Field(min_length=1)
     cache: Path
-    timeout_seconds: float = Field(default=60, gt=0)
+    timeout_seconds: float = Field(default=1500, gt=0)
     min_similarity: float = Field(ge=-1, le=1)
     top_k: int = Field(ge=1)
 
@@ -40,7 +40,7 @@ class EmbeddingClient(Protocol):
 class OpenAIEmbeddingClient:
     """Call an OpenAI-compatible embedding endpoint without exposing its key."""
 
-    def __init__(self, *, api_base: str, model: str, timeout_seconds: float = 60) -> None:
+    def __init__(self, *, api_base: str, model: str, timeout_seconds: float = 1500) -> None:
         api_key = os.environ.get("LITELLM_API_KEY", "").strip()
         if not api_key:
             raise ValueError("LITELLM_API_KEY must be set for embedding selection")
