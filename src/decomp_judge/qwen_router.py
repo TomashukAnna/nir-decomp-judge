@@ -19,11 +19,13 @@ class ChatClient(Protocol):
 class OpenAIChatClient:
     """OpenAI-compatible client; the key is never written to disk."""
 
-    def __init__(self, *, api_base: str, model: str) -> None:
+    def __init__(self, *, api_base: str, model: str, timeout_seconds: float = 60) -> None:
         key = os.environ.get("LITELLM_API_KEY", "").strip()
         if not key:
             raise ValueError("LITELLM_API_KEY must be set for Qwen routing")
-        self._client = OpenAI(base_url=api_base, api_key=key)
+        self._client = OpenAI(
+            base_url=api_base, api_key=key, timeout=timeout_seconds, max_retries=0
+        )
         self._model = model
 
     def complete(self, prompt: str) -> str:
