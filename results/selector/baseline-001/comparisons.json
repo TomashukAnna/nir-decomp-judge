@@ -1,0 +1,397 @@
+[
+  {
+    "task_id": "000130",
+    "expected_template_ids": [
+      "result.input_traceability",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "file.upload",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 1,
+    "false_negative": 1,
+    "exact_match": false
+  },
+  {
+    "task_id": "000238",
+    "expected_template_ids": [
+      "auth.login",
+      "auth.registration",
+      "collection.browse",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "auth.registration",
+      "ui.background_color"
+    ],
+    "true_positive": 3,
+    "false_positive": 0,
+    "false_negative": 2,
+    "exact_match": false
+  },
+  {
+    "task_id": "000274",
+    "expected_template_ids": [
+      "statistics.view",
+      "ui.background_color",
+      "ui.component_color",
+      "view.drilldown"
+    ],
+    "selected_template_ids": [
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 2,
+    "exact_match": false
+  },
+  {
+    "task_id": "000300",
+    "expected_template_ids": [
+      "auth.login",
+      "collection.browse",
+      "file.upload",
+      "form.submit",
+      "history.view",
+      "messaging.send",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 3,
+    "false_positive": 0,
+    "false_negative": 5,
+    "exact_match": false
+  },
+  {
+    "task_id": "000426",
+    "expected_template_ids": [
+      "auth.login",
+      "collection.browse",
+      "collection.search",
+      "statistics.view",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 3,
+    "false_positive": 0,
+    "false_negative": 3,
+    "exact_match": false
+  },
+  {
+    "task_id": "000787",
+    "expected_template_ids": [
+      "file.download",
+      "file.upload",
+      "result.input_traceability",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "file.download",
+      "file.upload",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 4,
+    "false_positive": 0,
+    "false_negative": 1,
+    "exact_match": false
+  },
+  {
+    "task_id": "000803",
+    "expected_template_ids": [
+      "auth.login",
+      "entity.update",
+      "result.input_traceability",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 3,
+    "false_positive": 0,
+    "false_negative": 2,
+    "exact_match": false
+  },
+  {
+    "task_id": "000991",
+    "expected_template_ids": [
+      "auth.login",
+      "collection.filter_by_field",
+      "entity.create",
+      "entity.update",
+      "statistics.view",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "ui.component_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 5,
+    "exact_match": false
+  },
+  {
+    "task_id": "001025",
+    "expected_template_ids": [
+      "result.input_traceability",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 1,
+    "exact_match": false
+  },
+  {
+    "task_id": "001058",
+    "expected_template_ids": [
+      "account.access",
+      "auth.login",
+      "collection.browse",
+      "collection.search",
+      "content.publish",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "collection.search",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 4,
+    "false_positive": 0,
+    "false_negative": 3,
+    "exact_match": false
+  },
+  {
+    "task_id": "001548",
+    "expected_template_ids": [
+      "auth.login",
+      "group.join",
+      "history.view",
+      "messaging.delivery",
+      "messaging.send",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "data.realtime_refresh",
+      "ui.background_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 1,
+    "false_negative": 5,
+    "exact_match": false
+  },
+  {
+    "task_id": "001698",
+    "expected_template_ids": [
+      "collection.browse",
+      "data.realtime_refresh",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "data.realtime_refresh",
+      "ui.component_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 2,
+    "exact_match": false
+  },
+  {
+    "task_id": "001714",
+    "expected_template_ids": [
+      "collection.filter_by_field",
+      "collection.search",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "collection.search",
+      "ui.background_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 2,
+    "exact_match": false
+  },
+  {
+    "task_id": "001762",
+    "expected_template_ids": [
+      "auth.login",
+      "auth.registration",
+      "entity.delete",
+      "entity.update",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "auth.registration",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 4,
+    "false_positive": 0,
+    "false_negative": 2,
+    "exact_match": false
+  },
+  {
+    "task_id": "001878",
+    "expected_template_ids": [
+      "collection.browse",
+      "file.download",
+      "form.submit",
+      "history.view",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "file.download",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 3,
+    "false_positive": 0,
+    "false_negative": 3,
+    "exact_match": false
+  },
+  {
+    "task_id": "001940",
+    "expected_template_ids": [
+      "auth.login",
+      "collection.browse",
+      "data.realtime_refresh",
+      "report.generate",
+      "ui.background_color",
+      "ui.component_color",
+      "workflow.status_transition"
+    ],
+    "selected_template_ids": [
+      "auth.login",
+      "data.realtime_refresh",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 4,
+    "false_positive": 0,
+    "false_negative": 3,
+    "exact_match": false
+  },
+  {
+    "task_id": "002589",
+    "expected_template_ids": [
+      "account.edit_profile",
+      "booking.create",
+      "collection.browse",
+      "content.publish",
+      "entity.delete",
+      "entity.update",
+      "history.view",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "schedule.create",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 1,
+    "false_negative": 7,
+    "exact_match": false
+  },
+  {
+    "task_id": "002889",
+    "expected_template_ids": [
+      "collection.browse",
+      "collection.search",
+      "payment.pay",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "selected_template_ids": [
+      "payment.pay",
+      "ui.background_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 3,
+    "exact_match": false
+  },
+  {
+    "task_id": "003086",
+    "expected_template_ids": [
+      "entity.create",
+      "entity.delete",
+      "entity.update",
+      "history.view",
+      "ui.background_color",
+      "ui.component_color",
+      "workflow.status_transition"
+    ],
+    "selected_template_ids": [
+      "payment.pay",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 2,
+    "false_positive": 1,
+    "false_negative": 5,
+    "exact_match": false
+  },
+  {
+    "task_id": "003139",
+    "expected_template_ids": [
+      "auth.registration",
+      "checkout.create_order",
+      "collection.browse",
+      "payment.pay",
+      "ui.background_color",
+      "ui.component_color",
+      "workflow.status_transition"
+    ],
+    "selected_template_ids": [
+      "auth.registration",
+      "cart.add",
+      "payment.pay",
+      "ui.background_color",
+      "ui.component_color"
+    ],
+    "true_positive": 4,
+    "false_positive": 1,
+    "false_negative": 3,
+    "exact_match": false
+  }
+]

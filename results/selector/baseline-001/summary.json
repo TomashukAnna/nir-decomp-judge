@@ -1,0 +1,13 @@
+{
+  "run_id": "bb6627a1405f4d99a7f3f861b502d4d8",
+  "commit": "8ecee28ac1d6082bbdc5419d2b9f4ac8cd7f0874",
+  "tasks": 20.0,
+  "true_positive": 55.0,
+  "false_positive": 5.0,
+  "false_negative": 60.0,
+  "micro_precision": 0.9166666666666666,
+  "micro_recall": 0.4782608695652174,
+  "micro_f1": 0.6285714285714286,
+  "exact_match_rate": 0.0,
+  "mean_selected_templates": 3.0
+}
