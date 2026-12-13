@@ -26,6 +26,7 @@ class EmbeddingConfig(BaseModel):
     api_base: str = Field(min_length=1)
     model: str = Field(min_length=1)
     cache: Path
+    timeout_seconds: float = Field(default=60, gt=0)
     min_similarity: float = Field(ge=-1, le=1)
     top_k: int = Field(ge=1)
 
@@ -39,11 +40,13 @@ class EmbeddingClient(Protocol):
 class OpenAIEmbeddingClient:
     """Call an OpenAI-compatible embedding endpoint without exposing its key."""
 
-    def __init__(self, *, api_base: str, model: str) -> None:
+    def __init__(self, *, api_base: str, model: str, timeout_seconds: float = 60) -> None:
         api_key = os.environ.get("LITELLM_API_KEY", "").strip()
         if not api_key:
             raise ValueError("LITELLM_API_KEY must be set for embedding selection")
-        self._client = OpenAI(base_url=api_base, api_key=api_key)
+        self._client = OpenAI(
+            base_url=api_base, api_key=api_key, timeout=timeout_seconds, max_retries=0
+        )
         self._model = model
 
     def embed(self, texts: list[str]) -> list[list[float]]:
@@ -203,7 +206,9 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("configs/embedding-selector.yaml"))
     args = parser.parse_args()
     config = load_config(args.config)
-    client = OpenAIEmbeddingClient(api_base=config.api_base, model=config.model)
+    client = OpenAIEmbeddingClient(
+        api_base=config.api_base, model=config.model, timeout_seconds=config.timeout_seconds
+    )
     selected = load_or_create_selector(config, client).select(args.query, client)
     print(json.dumps([item.__dict__ for item in selected], ensure_ascii=False, indent=2))
 

@@ -38,6 +38,7 @@ class StudyConfig(BaseModel):
     embedding_model: str
     qwen_model: str
     embedding_cache: Path
+    timeout_seconds: float = Field(default=60, gt=0)
     min_similarity: float = Field(ge=-1, le=1)
     top_k: int = Field(ge=1)
     facet_min_similarity: float = Field(ge=-1, le=1)
@@ -116,7 +117,11 @@ def evaluate(
         config.source,
     )
     embed = CachedEmbeddingClient(
-        OpenAIEmbeddingClient(api_base=config.api_base, model=config.embedding_model),
+        OpenAIEmbeddingClient(
+            api_base=config.api_base,
+            model=config.embedding_model,
+            timeout_seconds=config.timeout_seconds,
+        ),
         model=config.embedding_model,
         api_base=config.api_base,
         path=config.embedding_cache,
@@ -155,7 +160,11 @@ def evaluate(
             base,
             taxonomy,
             embed,
-            OpenAIChatClient(api_base=config.api_base, model=config.qwen_model),
+            OpenAIChatClient(
+                api_base=config.api_base,
+                model=config.qwen_model,
+                timeout_seconds=config.timeout_seconds,
+            ),
             config.facet_boost,
         )
     results: dict[str, object] = {}
@@ -240,6 +249,7 @@ def run_tracked(config_path: Path, split: Literal["development", "test"], output
                 ),
                 "embedding_model": config.embedding_model,
                 "qwen_model": config.qwen_model,
+                "timeout_seconds": config.timeout_seconds,
                 "min_similarity": config.min_similarity,
                 "top_k": config.top_k,
                 "facet_min_similarity": config.facet_min_similarity,
