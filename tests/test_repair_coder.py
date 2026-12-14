@@ -21,6 +21,8 @@ def inputs(tmp_path: Path) -> tuple[Path, Path, Path]:
     (app / "src").mkdir(parents=True)
     (app / "src/app.txt").write_text("before\n", encoding="utf-8")
     (app / ".env").write_text("PRIVATE_SOURCE_MARKER\n", encoding="utf-8")
+    (app / "node_modules").mkdir()
+    (app / "node_modules/dependency.js").write_text("derived dependency\n", encoding="utf-8")
     specification = tmp_path / "specification.txt"
     specification.write_text("Implement a sample application.", encoding="utf-8")
     request = tmp_path / "repair-request.json"
@@ -108,6 +110,7 @@ def test_run_copies_source_and_records_changed_files(
 
     assert (app / "src/app.txt").read_text(encoding="utf-8") == "before\n"
     assert not (output / "app/.env").exists()
+    assert not (output / "app/node_modules").exists()
     assert (output / "app/src/app.txt").read_text(encoding="utf-8") == "after\n"
     changes = json.loads((output / "changes.json").read_text(encoding="utf-8"))
     assert changes == [{"file": "src/app.txt", "change": "modified"}]

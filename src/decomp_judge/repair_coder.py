@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 
@@ -13,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_v
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from decomp_judge.devai_smoke import Credentials, TrackingSettings, committed_version
-from decomp_judge.judge_agent import collect_events, snapshot
+from decomp_judge.judge_agent import collect_events
 from decomp_judge.judge_validator import RequirementId
 from decomp_judge.opencode_smoke import redact
 
@@ -69,6 +70,27 @@ def load_repair_request(path: Path) -> RepairRequest:
     return RepairRequest.model_validate_json(path.read_text(encoding="utf-8"))
 
 
+def application_snapshot(root: Path) -> dict[str, str]:
+    """Hash source files relevant to a repair, excluding derived dependencies."""
+    if not root.is_dir():
+        raise ValueError("Application directory does not exist")
+    files: dict[str, str] = {}
+    ignored_parts = {".git", "node_modules", "__pycache__"}
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+        if ignored_parts.intersection(relative.parts):
+            continue
+        if path.name == ".env" or path.name.startswith(".env."):
+            continue
+        if path.is_symlink():
+            raise ValueError("Application symlinks are not supported")
+        if path.is_file():
+            files[relative.as_posix()] = sha256(path.read_bytes()).hexdigest()
+    if not files:
+        raise ValueError("Application directory is empty")
+    return files
+
+
 def copy_application(source: Path, target: Path) -> dict[str, str]:
     """Copy an application while excluding repository metadata and environment files."""
     source = source.resolve()
@@ -82,12 +104,16 @@ def copy_application(source: Path, target: Path) -> dict[str, str]:
 
     def ignore(_directory: str, names: list[str]) -> set[str]:
         return {
-            name for name in names if name == ".git" or name == ".env" or name.startswith(".env.")
+            name
+            for name in names
+            if name in {".git", "node_modules", "__pycache__"}
+            or name == ".env"
+            or name.startswith(".env.")
         }
 
-    before = snapshot(source)
+    before = application_snapshot(source)
     shutil.copytree(source, target, ignore=ignore)
-    if snapshot(target) != before:
+    if application_snapshot(target) != before:
         raise ValueError("Copied repair workspace differs from the source application")
     return before
 
@@ -286,7 +312,7 @@ def run(
             save("trace.json", json.dumps(events["tools"], ensure_ascii=False, indent=2))
             save("tokens.json", json.dumps(events["tokens"], indent=2))
             save("raw-response.txt", events["raw_response"])
-            after = snapshot(workspace)
+            after = application_snapshot(workspace)
             changes = changed_files(before, after)
             save("manifest-after.json", json.dumps(after, indent=2))
             save("changes.json", json.dumps(changes, ensure_ascii=False, indent=2))
@@ -306,7 +332,7 @@ def run(
                 raise ValueError("Repair agent returned no final response")
             if not changes:
                 raise ValueError("Repair agent did not change the copied application")
-            if snapshot(source_app) != before:
+            if application_snapshot(source_app) != before:
                 raise ValueError("Source application changed during repair")
             save(
                 "repair-result.json",
@@ -330,7 +356,7 @@ def run(
             raise RuntimeError(f"Repair agent failed; see {output}; MLflow run {run_id}") from None
         finally:
             seconds = perf_counter() - started
-            source_unchanged = snapshot(source_app) == before
+            source_unchanged = application_snapshot(source_app) == before
             save(
                 "timing.json",
                 json.dumps(
@@ -356,7 +382,7 @@ def main() -> None:
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     request = load_repair_request(args.repair_request)
-    source = snapshot(args.app)
+    source = application_snapshot(args.app)
     if not args.spec.read_text(encoding="utf-8").strip():
         parser.error("Specification is empty")
     if not args.execute:
