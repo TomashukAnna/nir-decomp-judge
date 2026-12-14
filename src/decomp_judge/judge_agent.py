@@ -108,6 +108,7 @@ def run(
     tracking: TrackingSettings,
     *,
     requirements_only: bool = False,
+    nested: bool = False,
 ) -> str:
     requirements = load_requirements(requirements_path)
     if requirements_only == (spec_path is not None):
@@ -179,7 +180,7 @@ def run(
     executable = executable.resolve()
     mlflow.set_tracking_uri(tracking.mlflow_tracking_uri)
     mlflow.set_experiment(tracking.mlflow_experiment_name)
-    with mlflow.start_run(run_name=f"{branch}-agent-judge") as active:
+    with mlflow.start_run(run_name=f"{branch}-agent-judge", nested=nested) as active:
         run_id = str(active.info.run_id)
 
         def save(name: str, value: str) -> None:

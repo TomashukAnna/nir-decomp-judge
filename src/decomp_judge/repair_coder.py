@@ -155,6 +155,8 @@ def run(
     output: Path,
     settings: RepairSettings,
     tracking: TrackingSettings,
+    *,
+    nested: bool = False,
 ) -> str:
     """Copy, repair, and record one application version in MLflow."""
     specification = specification_path.read_text(encoding="utf-8")
@@ -214,7 +216,7 @@ def run(
     executable = executable.resolve()
     mlflow.set_tracking_uri(tracking.mlflow_tracking_uri)
     mlflow.set_experiment(tracking.mlflow_experiment_name)
-    with mlflow.start_run(run_name=f"{branch}-repair-coder") as active:
+    with mlflow.start_run(run_name=f"{branch}-repair-coder", nested=nested) as active:
         run_id = str(active.info.run_id)
 
         def save(name: str, value: str) -> None:
