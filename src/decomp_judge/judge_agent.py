@@ -154,7 +154,9 @@ def run(
         f" You have a budget of {settings.max_steps} agent iterations. "
         "Finish with the judgment JSON before exhausting this budget."
     )
-    commit, branch = committed_version()
+    # Result reports do not affect source, configuration or model inputs, so they
+    # may remain local while a committed checkout is evaluated.
+    commit, branch = committed_version(allow_untracked_under=(Path("results"),))
     credential = Credentials().litellm_api_key
     if credential is None or not credential.get_secret_value().strip():
         raise ValueError("Set LITELLM_API_KEY before execution")
