@@ -47,6 +47,8 @@ def run(
     source_app: Path,
     output: Path,
     tracking: TrackingSettings,
+    *,
+    nested: bool = False,
 ) -> str:
     """Critique and repair one application without selector or bank input."""
     config = load_config(config_path)
@@ -65,7 +67,7 @@ def run(
     config_text = config_path.read_text(encoding="utf-8")
     mlflow.set_tracking_uri(tracking.mlflow_tracking_uri)
     mlflow.set_experiment(tracking.mlflow_experiment_name)
-    with mlflow.start_run(run_name=f"{branch}-generic-repair-pipeline") as active:
+    with mlflow.start_run(run_name=f"{branch}-generic-repair-pipeline", nested=nested) as active:
         run_id = str(active.info.run_id)
         mlflow.set_tags(
             {
