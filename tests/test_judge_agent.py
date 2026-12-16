@@ -237,7 +237,7 @@ def test_tracked_run(
     app, spec, requirements = inputs
     root = Path(__file__).resolve().parents[1]
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(agent, "committed_version", lambda: ("a" * 40, "test/judge"))
+    monkeypatch.setattr(agent, "committed_version", lambda **_kwargs: ("a" * 40, "test/judge"))
     monkeypatch.setattr(
         agent, "Credentials", lambda: SimpleNamespace(litellm_api_key=SecretStr("fake-secret"))
     )
