@@ -43,6 +43,8 @@ def run(
     output: Path,
     task: str,
     tracking: TrackingSettings,
+    *,
+    nested: bool = False,
 ) -> str:
     """Fix one application against the checklist selected before its first judgment."""
     config = load_config(config_path)
@@ -66,7 +68,7 @@ def run(
     config_text = config_path.read_text(encoding="utf-8")
     mlflow.set_tracking_uri(tracking.mlflow_tracking_uri)
     mlflow.set_experiment(tracking.mlflow_experiment_name)
-    with mlflow.start_run(run_name=f"{branch}-selected-repair-pipeline") as active:
+    with mlflow.start_run(run_name=f"{branch}-selected-repair-pipeline", nested=nested) as active:
         run_id = str(active.info.run_id)
         mlflow.set_tags(
             {
