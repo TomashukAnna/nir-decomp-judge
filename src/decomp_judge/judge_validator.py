@@ -82,26 +82,31 @@ def validate_judgment(raw: str, requirements: list[Requirement], app: Path) -> J
     actual = [(type(v.requirement_id), v.requirement_id) for v in result.verdicts]
     if len(actual) != len(expected) or set(actual) != expected:
         raise ValueError("Return each input requirement ID exactly once, preserving its type")
-    root = app.resolve()
     for verdict in result.verdicts:
         if verdict.verdict == "PASS" and not verdict.evidence:
             raise ValueError("PASS requires evidence")
-        for evidence in verdict.evidence:
-            name = PurePosixPath(evidence.file)
-            if (
-                name.is_absolute()
-                or ".." in name.parts
-                or "\\" in evidence.file
-                or ":" in evidence.file
-                or ".git" in name.parts
-                or name.name.endswith(".env")
-                or ".env." in name.name
-            ):
-                raise ValueError("Evidence path must be relative and inside the application")
-            target = (root / evidence.file).resolve()
-            if not target.is_relative_to(root) or not target.is_file():
-                raise ValueError("Evidence file does not exist inside the application")
-            lines = len(target.read_text(encoding="utf-8").splitlines())
-            if not 1 <= evidence.line_start <= evidence.line_end <= lines:
-                raise ValueError("Evidence line range is outside the file")
+        validate_evidence(verdict.evidence, app)
     return result
+
+
+def validate_evidence(evidence_items: list[Evidence], app: Path) -> None:
+    """Reject evidence paths and line ranges outside the inspected application."""
+    root = app.resolve()
+    for evidence in evidence_items:
+        name = PurePosixPath(evidence.file)
+        if (
+            name.is_absolute()
+            or ".." in name.parts
+            or "\\" in evidence.file
+            or ":" in evidence.file
+            or ".git" in name.parts
+            or name.name.endswith(".env")
+            or ".env." in name.name
+        ):
+            raise ValueError("Evidence path must be relative and inside the application")
+        target = (root / evidence.file).resolve()
+        if not target.is_relative_to(root) or not target.is_file():
+            raise ValueError("Evidence file does not exist inside the application")
+        lines = len(target.read_text(encoding="utf-8").splitlines())
+        if not 1 <= evidence.line_start <= evidence.line_end <= lines:
+            raise ValueError("Evidence line range is outside the file")
