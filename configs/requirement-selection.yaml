@@ -1,0 +1,14 @@
+bank: configs/requirement-bank.json
+taxonomy: configs/requirement-functional-taxonomy.json
+api_base: https://api.duckduck.cloud/v1
+embedding_model: iairlab/e5-mistral-7b-instruct
+qwen_model: iairlab/qwen3.8-27b
+embedding_cache: data/selector-cache/production-e5.json
+qwen_cache: data/selector-cache/production-qwen-router.json
+timeout_seconds: 1500
+qwen_max_tokens: 16384
+qwen_max_attempts: 3
+qwen_retry_seconds: 120
+min_similarity: 0.70
+top_k: 8
+facet_boost: 0.08
