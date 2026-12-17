@@ -16,6 +16,7 @@ from decomp_judge.functional_taxonomy import load_taxonomy, templates_for_facets
 from decomp_judge.qwen_router import CachedChatClient, ChatClient, OpenAIChatClient, QwenFacetRouter
 from decomp_judge.requirement_selector import SelectedTemplate
 from decomp_judge.requirement_templates import Template, load_bank
+from decomp_judge.selector_usage import SelectorUsage, TokenUsage
 
 
 class RequirementSelectionConfig(BaseModel):
@@ -60,6 +61,7 @@ class RequirementSelection(BaseModel):
     specification_sha256: str
     selected_facets: list[str]
     requirements: list[SelectedRequirement] = Field(min_length=1)
+    usage: SelectorUsage = Field(default_factory=SelectorUsage)
 
     def judge_requirements(self) -> list[dict[str, str]]:
         """Return the deliberately small input schema accepted by the judge."""
@@ -128,6 +130,10 @@ def select_requirements(
         specification_sha256=hashlib.sha256(specification.encode("utf-8")).hexdigest(),
         selected_facets=[item.facet_id for item in facets],
         requirements=_selected_cards(selected, templates),
+        usage=SelectorUsage(
+            embedding=_client_usage(cached_embedding),
+            router=_client_usage(cached_chat),
+        ),
     )
 
 
@@ -146,3 +152,9 @@ def _selected_cards(
         )
         for item in selected
     ]
+
+
+def _client_usage(client: object) -> TokenUsage:
+    """Return zero usage for test doubles and clients without accounting support."""
+    statistics = getattr(client, "statistics", None)
+    return TokenUsage.from_mapping(statistics() if callable(statistics) else {})

@@ -9,6 +9,7 @@ from mlflow import MlflowClient
 from decomp_judge import selected_repair_pipeline
 from decomp_judge.devai_smoke import TrackingSettings
 from decomp_judge.requirement_bank_selector import RequirementSelection, SelectedRequirement
+from decomp_judge.selector_usage import SelectorUsage, TokenUsage
 
 
 def test_selected_requirements_are_fixed_before_repair(tmp_path: Path, monkeypatch: Any) -> None:
@@ -68,6 +69,16 @@ def test_selected_requirements_are_fixed_before_repair(tmp_path: Path, monkeypat
                 similarity=0.9,
             )
         ],
+        usage=SelectorUsage(
+            embedding=TokenUsage(requests=1, input_tokens=10, total_tokens=10, usage_events=1),
+            router=TokenUsage(
+                requests=1,
+                input_tokens=5,
+                output_tokens=2,
+                total_tokens=7,
+                usage_events=1,
+            ),
+        ),
     )
     monkeypatch.setattr(selected_repair_pipeline, "select_requirements", lambda *_args: selection)
     calls: list[dict[str, Any]] = []
@@ -76,6 +87,12 @@ def test_selected_requirements_are_fixed_before_repair(tmp_path: Path, monkeypat
         calls.append({"requirements": args[3], **kwargs})
         output = args[5]
         output.mkdir()
+        judge = output / "iteration-00" / "judge"
+        judge.mkdir(parents=True)
+        (judge / "tokens.json").write_text(json.dumps({"totals": {"total": 13}}), encoding="utf-8")
+        repair = output / "iteration-00" / "repair"
+        repair.mkdir()
+        (repair / "tokens.json").write_text(json.dumps({"totals": {"total": 17}}), encoding="utf-8")
         (output / "pipeline-summary.json").write_text(
             json.dumps(
                 {
@@ -109,6 +126,12 @@ def test_selected_requirements_are_fixed_before_repair(tmp_path: Path, monkeypat
     assert selected == [{"requirement_id": "form.submit", "criteria": "A user can submit a form."}]
     assert calls[0]["nested"] is True
     assert calls[0]["task"] == "webgen-000001"
+    tokens = json.loads((output / "selection" / "tokens.json").read_text(encoding="utf-8"))
+    assert tokens["totals"]["total_tokens"] == 17
     record = MlflowClient(tracking_uri=tracking.mlflow_tracking_uri).get_run(run_id)
     assert record.info.status == "FINISHED"
     assert record.data.metrics["selected_requirement_count"] == 1
+    assert record.data.metrics["selector_tokens"] == 17
+    assert record.data.metrics["judge_tokens"] == 13
+    assert record.data.metrics["selector_and_judge_tokens"] == 30
+    assert record.data.metrics["repair_tokens"] == 17

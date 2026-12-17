@@ -11,6 +11,7 @@ from openai import OpenAI
 
 from decomp_judge.facet_router import RoutedFacet
 from decomp_judge.functional_taxonomy import FunctionalTaxonomy
+from decomp_judge.selector_usage import TokenUsage
 
 
 class ChatClient(Protocol):
@@ -46,17 +47,20 @@ class OpenAIChatClient:
         self._retry_seconds = retry_seconds
         self._requests = 0
         self._retries = 0
+        self._usage = TokenUsage()
 
     def complete(self, prompt: str) -> str:
         for attempt in range(self._max_attempts):
             try:
                 self._requests += 1
+                self._usage.requests += 1
                 response = self._client.chat.completions.create(
                     model=self._model,
                     temperature=0,
                     max_tokens=self._max_tokens,
                     messages=[{"role": "user", "content": prompt}],
                 )
+                self._usage.record_response(response.usage)
                 content = response.choices[0].message.content
                 if not content:
                     raise ValueError("Qwen router returned no text")
@@ -68,9 +72,12 @@ class OpenAIChatClient:
                 sleep(self._retry_seconds)
         raise AssertionError("Unreachable after exhausting Qwen attempts")
 
-    def statistics(self) -> dict[str, float]:
+    def statistics(self) -> dict[str, int]:
         """Return non-secret counters for a tracked experiment."""
-        return {"requests": float(self._requests), "retries": float(self._retries)}
+        result = self._usage.model_dump()
+        result["requests"] = self._requests
+        result["retries"] = self._retries
+        return result
 
 
 class CachedChatClient:
@@ -109,12 +116,13 @@ class CachedChatClient:
         )
         return response
 
-    def statistics(self) -> dict[str, float]:
+    def statistics(self) -> dict[str, int]:
         """Report cache hits plus request counters when the wrapped client exposes them."""
-        stats = {"cache_hits": float(self._hits)}
+        stats = {"cache_hits": self._hits, "cache_misses": 0}
         statistics = getattr(self._client, "statistics", None)
         if callable(statistics):
             stats.update(statistics())
+            stats["cache_hits"] = stats.get("cache_hits", 0) + self._hits
         return stats
 
 

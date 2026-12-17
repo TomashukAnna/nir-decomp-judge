@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from decomp_judge.requirement_selector import SelectedTemplate
 from decomp_judge.requirement_templates import Template, load_bank
+from decomp_judge.selector_usage import TokenUsage
 
 
 class EmbeddingConfig(BaseModel):
@@ -48,13 +49,20 @@ class OpenAIEmbeddingClient:
             base_url=api_base, api_key=api_key, timeout=timeout_seconds, max_retries=0
         )
         self._model = model
+        self._usage = TokenUsage()
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         """Embed a non-empty batch in the original input order."""
         if not texts or any(not text.strip() for text in texts):
             raise ValueError("Embedding input must contain nonblank texts")
+        self._usage.requests += 1
         response = self._client.embeddings.create(model=self._model, input=texts)
+        self._usage.record_response(response.usage)
         return [list(item.embedding) for item in response.data]
+
+    def statistics(self) -> dict[str, int]:
+        """Expose provider-reported usage without exposing request content."""
+        return self._usage.model_dump()
 
 
 def load_config(path: Path) -> EmbeddingConfig:

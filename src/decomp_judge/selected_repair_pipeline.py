@@ -35,6 +35,17 @@ def load_config(path: Path) -> SelectedRepairPipelineConfig:
     )
 
 
+def _reported_role_tokens(output: Path, role: str) -> int:
+    """Sum reported OpenCode tokens for one role across bounded iterations."""
+    total = 0
+    for path in output.glob(f"iteration-*/{role}/tokens.json"):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        value = payload.get("totals", {}).get("total")
+        if type(value) is int and value >= 0:
+            total += value
+    return total
+
+
 def run(
     executable: Path,
     config_path: Path,
@@ -113,7 +124,13 @@ def run(
             json.dumps(selection.judge_requirements(), ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        selector_tokens = selection.usage.as_artifact()
+        (selection_dir / "tokens.json").write_text(
+            json.dumps(selector_tokens, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
         mlflow.log_dict(selection.model_dump(mode="json"), "outputs/selected-requirements.json")
+        mlflow.log_dict(selector_tokens, "outputs/selection-tokens.json")
         repair_run_id = run_repair_pipeline(
             executable,
             config.repair_config,
@@ -128,6 +145,9 @@ def run(
         repair_summary = json.loads(
             (output / "repair" / "pipeline-summary.json").read_text(encoding="utf-8")
         )
+        judge_tokens = _reported_role_tokens(output / "repair", "judge")
+        repair_tokens = _reported_role_tokens(output / "repair", "repair")
+        selector_total = selection.usage.totals().total_tokens
         summary = {
             "run_id": run_id,
             "commit": commit,
@@ -140,6 +160,10 @@ def run(
             "repair_status": repair_summary["status"],
             "final_fail_count": repair_summary["final_fail_count"],
             "final_application": repair_summary["final_application"],
+            "selector_tokens": selector_total,
+            "judge_tokens": judge_tokens,
+            "selector_and_judge_tokens": selector_total + judge_tokens,
+            "repair_tokens": repair_tokens,
         }
         (output / "pipeline-summary.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -151,6 +175,10 @@ def run(
                 "selected_facet_count": len(selection.selected_facets),
                 "final_fail_count": float(repair_summary["final_fail_count"]),
                 "completed": float(repair_summary["status"] == "completed"),
+                "selector_tokens": selector_total,
+                "judge_tokens": judge_tokens,
+                "selector_and_judge_tokens": selector_total + judge_tokens,
+                "repair_tokens": repair_tokens,
                 "pipeline_seconds": perf_counter() - started,
             }
         )

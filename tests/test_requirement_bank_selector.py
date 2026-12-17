@@ -19,10 +19,29 @@ class FakeEmbeddingClient:
             return [[1.0, 0.0], [0.0, 1.0]]
         return [[1.0, 0.0]]
 
+    def statistics(self) -> dict[str, int]:
+        return {
+            "requests": 2,
+            "cache_hits": 3,
+            "cache_misses": 1,
+            "input_tokens": 11,
+            "total_tokens": 11,
+            "usage_events": 2,
+        }
+
 
 class FakeChatClient:
     def complete(self, _prompt: str) -> str:
         return '{"facet_ids":["forms"]}'
+
+    def statistics(self) -> dict[str, int]:
+        return {
+            "requests": 1,
+            "input_tokens": 7,
+            "output_tokens": 3,
+            "total_tokens": 10,
+            "usage_events": 1,
+        }
 
 
 def test_selects_traceable_judge_requirements_from_bank_only(tmp_path: Path) -> None:
@@ -92,3 +111,9 @@ def test_selects_traceable_judge_requirements_from_bank_only(tmp_path: Path) -> 
     assert selection.judge_requirements() == [
         {"requirement_id": "form.submit", "criteria": "A user can submit the form."}
     ]
+    assert selection.usage.embedding.total_tokens == 11
+    assert selection.usage.router.total_tokens == 10
+    assert selection.usage.totals().total_tokens == 21
+    artifact = selection.usage.as_artifact()
+    assert isinstance(artifact["totals"], dict)
+    assert artifact["totals"]["cache_hits"] == 3
