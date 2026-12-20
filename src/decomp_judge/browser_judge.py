@@ -560,7 +560,8 @@ def evaluate(
 
             url = resources.enter_context(app_server(runtime, command, runtime_environment()))
             playwright = resources.enter_context(sync_playwright())
-            browser = playwright.chromium.launch(channel=channel, env=runtime_environment())
+            browser_env: dict[str, str | float | bool] = dict(runtime_environment())
+            browser = playwright.chromium.launch(channel=channel, env=browser_env)
             resources.callback(browser.close)
             context = browser.new_context(service_workers="block")
             context.route(

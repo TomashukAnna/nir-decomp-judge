@@ -1,0 +1,17 @@
+api_base: https://api.duckduck.cloud/v1
+model: iairlab/qwen3.8-27b
+max_steps: 12
+max_tokens: 4096
+request_timeout_seconds: 300
+request_attempts: 3
+startup_timeout_seconds: 90
+install_timeout_seconds: 600
+viewport_width: 1280
+viewport_height: 800
+max_elements: 60
+page_text_chars: 2500
+parallel_apps: 3
+node_bin: data/tools/node/node-v22.24.0-linux-x64/bin/node
+dataset: WebGen-Bench test
+pr: not-opened
+app_python: data/tools/appenv/bin/python
