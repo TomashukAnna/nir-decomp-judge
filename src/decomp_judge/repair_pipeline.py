@@ -45,25 +45,31 @@ def run(
     source_app: Path,
     output: Path,
     tracking: TrackingSettings,
+    *,
+    nested: bool = False,
+    task: str | None = None,
 ) -> str:
     """Run judge → repair request → repair coder until success or a fixed limit."""
     config = load_config(config_path)
+    if task is not None:
+        config = config.model_copy(update={"task": task})
     specification = specification_path.read_text(encoding="utf-8")
     if not specification.strip():
         raise ValueError("Specification must not be empty")
     requirements = load_requirements(requirements_path)
     source_app = source_app.resolve()
     output = output.resolve()
-    if output.exists():
-        raise FileExistsError(f"Refusing to overwrite: {output}")
     if output.is_relative_to(source_app):
         raise ValueError("Output directory must be outside the source application")
     commit, branch = committed_version(allow_untracked_under=(Path("results"),))
-    output.mkdir(parents=True)
+    try:
+        output.mkdir(parents=True)
+    except FileExistsError as exc:
+        raise FileExistsError(f"Refusing to overwrite: {output}") from exc
     config_text = config_path.read_text(encoding="utf-8")
     mlflow.set_tracking_uri(tracking.mlflow_tracking_uri)
     mlflow.set_experiment(tracking.mlflow_experiment_name)
-    with mlflow.start_run(run_name=f"{branch}-repair-pipeline") as active:
+    with mlflow.start_run(run_name=f"{branch}-repair-pipeline", nested=nested) as active:
         run_id = str(active.info.run_id)
         mlflow.set_tags(
             {

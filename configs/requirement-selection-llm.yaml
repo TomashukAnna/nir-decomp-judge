@@ -1,0 +1,19 @@
+method: llm_adapt
+bank: configs/requirement-bank.json
+prompt: configs/llm-selector-prompt.md
+api_base: https://api.duckduck.cloud/v1
+model: iairlab/qwen3.8-27b
+cache: data/selector-cache/llm-adapt-qwen-v4.json
+min_requirements: 5
+max_requirements: 8
+timeout_seconds: 1500
+max_tokens: 16384
+max_attempts: 3
+retry_seconds: 120
+max_format_repairs: 2
+max_visual_requirements: 2
+visual_requirement_ids:
+  - ui.background_color
+  - ui.component_color
+  - ui.responsive
+  - page.branding
