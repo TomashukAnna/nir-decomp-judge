@@ -113,7 +113,7 @@ def _stop_process(process: subprocess.Popen[bytes]) -> None:
             if kill_group is None:
                 process.kill()
             else:
-                kill_group(process.pid, signal.SIGKILL)  # type: ignore[attr-defined]
+                kill_group(process.pid, getattr(signal, "SIGKILL", signal.SIGTERM))
 
 
 def _responds(port: int) -> bool:
