@@ -178,6 +178,18 @@ def _python_entry(app: Path) -> Path | None:
     return None
 
 
+def _node_entry(app: Path) -> Path | None:
+    """Find a Node server that ships without a package.json."""
+    for name in ("server.js", "app.js", "index.js", "main.js"):
+        script = app / name
+        if script.is_file() and re.search(
+            r"createServer\s*\(|\bexpress\s*\(",
+            script.read_text(encoding="utf-8", errors="ignore"),
+        ):
+            return script
+    return None
+
+
 def _static_root(app: Path) -> Path | None:
     for candidate in (app, app / "public", app / "dist", app / "static"):
         if (candidate / "index.html").is_file():
@@ -228,6 +240,9 @@ def launch_command(app: Path, config: UiEvalConfig, port: int) -> tuple[list[str
                 capture_output=True,
             )
         return [str(config.app_python.absolute()), entry.name], "python"
+    node_entry = _node_entry(app)
+    if node_entry is not None:
+        return [str(config.node_bin.resolve()), node_entry.name], "node"
     root = _static_root(app)
     if root is None:
         raise ValueError("No launchable entry point found")

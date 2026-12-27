@@ -48,6 +48,24 @@ def test_node_app_without_dependencies_runs_main(tmp_path: Path) -> None:
     assert command[-1] == "server.js"
 
 
+def test_node_server_without_package_json_is_not_served_statically(tmp_path: Path) -> None:
+    app = tmp_path / "app"
+    (app / "public").mkdir(parents=True)
+    (app / "public" / "index.html").write_text("<h1>x</h1>", encoding="utf-8")
+    (app / "server.js").write_text("http.createServer((q, s) => {});", encoding="utf-8")
+    command, kind = launch_command(app, _config(tmp_path), 1234)
+    assert kind == "node"
+    assert command[-1] == "server.js"
+
+
+def test_client_script_next_to_index_stays_static(tmp_path: Path) -> None:
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "index.html").write_text("<script src='app.js'></script>", encoding="utf-8")
+    (app / "app.js").write_text("document.title = 'x';", encoding="utf-8")
+    assert launch_command(app, _config(tmp_path), 1234)[1] == "static"
+
+
 def test_load_tasks_reads_ui_cases(tmp_path: Path) -> None:
     source = tmp_path / "test.jsonl"
     source.write_text(
