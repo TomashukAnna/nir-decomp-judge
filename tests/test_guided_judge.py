@@ -107,3 +107,13 @@ def test_extended_bank_requires_explicit_external_sources(tmp_path: Path) -> Non
     path.write_text(json.dumps(rows), encoding="utf-8")
     with pytest.raises(ValueError, match="linked note"):
         load_bank(path, allow_external=True)
+
+
+def test_empty_unknown_key_is_ignored_but_unknown_data_is_rejected(app: Path) -> None:
+    guidance = Guidance(mode="recommend")
+    finding = _row("X1", criteria="Main screen is reachable")
+    reply = {"verdicts": [], "findings": [finding], "findings_extra": []}
+    result = validate_guided(json.dumps(reply), [CARD], app, guidance)
+    assert [row.requirement_id for row in result.findings] == ["X1"]
+    with pytest.raises(ValueError, match="findings_extra"):
+        validate_guided(json.dumps({**reply, "findings_extra": [finding]}), [CARD], app, guidance)

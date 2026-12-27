@@ -95,11 +95,23 @@ def guided_prompt(
     )
 
 
+def drop_empty_extras(raw: str) -> str:
+    """Drop unknown top-level keys that carry no data; unknown data still fails validation."""
+    payload = json.loads(raw)
+    if not isinstance(payload, dict):
+        return raw
+    known = GuidedJudgment.model_fields
+    return json.dumps(
+        {k: v for k, v in payload.items() if k in known or v not in (None, "", [], {})},
+        ensure_ascii=False,
+    )
+
+
 def validate_guided(
     raw: str, requirements: list[Requirement], app: Path, guidance: Guidance
 ) -> GuidedJudgment:
     """Apply the strict checklist protocol to verdicts and bound the findings."""
-    result = GuidedJudgment.model_validate_json(raw)
+    result = GuidedJudgment.model_validate_json(drop_empty_extras(raw))
     if guidance.mode == "hybrid":
         checklist = Judgment(verdicts=result.verdicts)
         validate_judgment(checklist.model_dump_json(), requirements, app)
