@@ -1,0 +1,10 @@
+opencode_config: opencode.json
+critic_instruction: configs/generic-critic.md
+repair_instruction: configs/repair-coder.md
+max_repair_iterations: 0
+critic_max_steps: 16
+repair_max_steps: 24
+critic_max_issues: 8
+dataset: WebGen-Bench
+task: unspecified
+pr: not-opened
