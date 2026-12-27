@@ -14,6 +14,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from decomp_judge.devai_smoke import Credentials, TrackingSettings, committed_version
+from decomp_judge.guided_judge import Guidance, guided_prompt, validate_guided
 from decomp_judge.judge_validator import load_requirements, normalize_response, validate_judgment
 from decomp_judge.opencode_smoke import redact
 
@@ -109,8 +110,11 @@ def run(
     *,
     requirements_only: bool = False,
     nested: bool = False,
+    guidance: Guidance | None = None,
 ) -> str:
     requirements = load_requirements(requirements_path)
+    if guidance is not None and requirements_only:
+        raise ValueError("Guided judging needs a specification")
     if requirements_only == (spec_path is not None):
         raise ValueError("Provide either a specification or explicit requirements-only mode")
     spec = spec_path.read_text(encoding="utf-8") if spec_path is not None else ""
@@ -155,6 +159,8 @@ def run(
         f" You have a budget of {settings.max_steps} agent iterations. "
         "Finish with the judgment JSON before exhausting this budget."
     )
+    if guidance is not None:
+        prompt = guided_prompt(spec, requirements, guidance, settings.max_steps)
     # Result reports do not affect source, configuration or model inputs, so they
     # may remain local while a committed checkout is evaluated.
     commit, branch = committed_version(allow_untracked_under=(Path("results"),))
@@ -197,6 +203,7 @@ def run(
                 "commit": commit,
                 "task": settings.task,
                 "input_mode": input_mode,
+                "judge_mode": guidance.mode if guidance else "strict",
                 "mlflow.note.content": "Static read-only judge. Seed recorded, not forced "
                 "through the model adapter. Temperature zero does not ensure determinism.",
             }
@@ -346,7 +353,11 @@ def run(
                 if not completed:
                     raise ValueError("No completed file-reading or search tool calls")
                 try:
-                    result = validate_judgment(normalized, requirements, app)
+                    result = (
+                        validate_judgment(normalized, requirements, app)
+                        if guidance is None
+                        else validate_guided(normalized, requirements, app, guidance)
+                    )
                 except ValueError as exc:
                     detail = redact(str(exc), key)
                     save(f"attempt-{attempt + 1}-validation.txt", detail)

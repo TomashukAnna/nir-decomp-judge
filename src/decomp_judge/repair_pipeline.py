@@ -13,7 +13,9 @@ from pydantic import BaseModel, ConfigDict, Field
 import decomp_judge.judge_agent as judge_agent
 import decomp_judge.repair_coder as repair_coder
 from decomp_judge.devai_smoke import TrackingSettings, committed_version
-from decomp_judge.judge_validator import load_requirements
+from decomp_judge.guided_judge import Guidance, JudgeMode, load_guided, load_hints
+from decomp_judge.judge_validator import Requirement, load_requirements
+from decomp_judge.repair_coder import RepairIssue, RepairRequest
 from decomp_judge.repair_request import build_request, load_report
 
 
@@ -27,6 +29,8 @@ class RepairPipelineConfig(BaseModel):
     max_repair_iterations: int = Field(default=2, ge=0, le=3)
     judge_max_steps: int = Field(default=16, gt=0)
     repair_max_steps: int = Field(default=24, gt=0)
+    judge_mode: JudgeMode = "strict"
+    max_findings: int = Field(default=8, ge=1)
     dataset: str = Field(min_length=1)
     task: str = Field(min_length=1)
     pr: str = Field(min_length=1)
@@ -35,6 +39,16 @@ class RepairPipelineConfig(BaseModel):
 def load_config(path: Path) -> RepairPipelineConfig:
     """Load a strict YAML configuration for the repair loop."""
     return RepairPipelineConfig.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+def guided_issues(requirements: list[Requirement], path: Path) -> list[RepairIssue]:
+    """Join failed checklist cards and free findings into one repair hand-off."""
+    judgment = load_guided(path)
+    issues: list[RepairIssue] = []
+    if any(row.verdict == "FAIL" for row in judgment.verdicts):
+        issues.extend(build_request(requirements, load_report(path)).failed_requirements)
+    issues.extend(RepairIssue.model_validate(row.model_dump()) for row in judgment.findings)
+    return issues
 
 
 def run(
@@ -48,6 +62,7 @@ def run(
     *,
     nested: bool = False,
     task: str | None = None,
+    hints_path: Path | None = None,
 ) -> str:
     """Run judge → repair request → repair coder until success or a fixed limit."""
     config = load_config(config_path)
@@ -61,6 +76,15 @@ def run(
     output = output.resolve()
     if output.is_relative_to(source_app):
         raise ValueError("Output directory must be outside the source application")
+    guidance = (
+        None
+        if config.judge_mode == "strict"
+        else Guidance(
+            mode=config.judge_mode,
+            hints=load_hints(hints_path) if hints_path is not None else [],
+            max_findings=config.max_findings,
+        )
+    )
     commit, branch = committed_version(allow_untracked_under=(Path("results"),))
     try:
         output.mkdir(parents=True)
@@ -92,6 +116,7 @@ def run(
                 "max_repair_iterations": config.max_repair_iterations,
                 "judge_max_steps": config.judge_max_steps,
                 "repair_max_steps": config.repair_max_steps,
+                "judge_mode": config.judge_mode,
                 "opencode_config": str(config.opencode_config),
             }
         )
@@ -123,9 +148,16 @@ def run(
                 ),
                 tracking,
                 nested=True,
+                guidance=guidance,
             )
-            report = load_report(judge_output / "verdicts.json")
-            failures = [row for row in report.verdicts if row.verdict == "FAIL"]
+            verdicts_path = judge_output / "verdicts.json"
+            failures: list[RepairIssue] = []
+            if guidance is not None:
+                failures = guided_issues(requirements, verdicts_path)
+            else:
+                report = load_report(verdicts_path)
+                if any(row.verdict == "FAIL" for row in report.verdicts):
+                    failures = build_request(requirements, report).failed_requirements
             final_fail_count = len(failures)
             record: dict[str, object] = {
                 "iteration": index,
@@ -140,7 +172,7 @@ def run(
             if index == config.max_repair_iterations:
                 iterations.append(record)
                 break
-            request = build_request(requirements, report)
+            request = RepairRequest(failed_requirements=failures)
             request_path = iteration / "repair-request.json"
             request_path.write_text(request.model_dump_json(indent=2) + "\n", encoding="utf-8")
             repair_output = iteration / "repair"

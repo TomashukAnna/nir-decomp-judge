@@ -42,6 +42,11 @@ class LlmRequirementSelectionConfig(BaseModel):
     # Colour cards crowded out functional checks and produced cosmetic FAILs in the first run.
     visual_requirement_ids: list[str] = Field(default_factory=list)
     max_visual_requirements: int | None = Field(default=None, ge=0)
+    allow_external_sources: bool = False
+    # Extra applicable cards that a guided judge sees as advice, without a verdict each.
+    max_hints: int = Field(default=0, ge=0)
+    # Specification-independent cards appended to every checklist without asking the model.
+    always_requirements: list[str] = Field(default_factory=list)
 
 
 class AdaptedItem(BaseModel):
@@ -70,6 +75,7 @@ class AdaptedResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     requirements: list[AdaptedItem]
+    hints: list[str] = Field(default_factory=list)
 
 
 class AdaptedRequirement(BaseModel):
@@ -86,6 +92,15 @@ class AdaptedRequirement(BaseModel):
     rule: str
 
 
+class Hint(BaseModel):
+    """An unadapted bank card passed to a guided judge as advice."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    requirement_id: str
+    criteria: str
+
+
 class AdaptedSelection(BaseModel):
     """Traceable output passed unchanged to every repair-loop iteration."""
 
@@ -94,6 +109,7 @@ class AdaptedSelection(BaseModel):
     method: Literal["llm_adapt"] = "llm_adapt"
     specification_sha256: str
     requirements: list[AdaptedRequirement] = Field(min_length=1)
+    hints: list[Hint] = Field(default_factory=list)
     format_repairs: int = Field(default=0, ge=0)
     # Kept for a summary schema shared with the facet-routed selector.
     selected_facets: list[str] = Field(default_factory=list)
@@ -142,6 +158,7 @@ def build_prompt(
         "{{BANK}}": render_bank(templates),
         "{{MIN_REQUIREMENTS}}": str(config.min_requirements),
         "{{MAX_REQUIREMENTS}}": str(config.max_requirements),
+        "{{MAX_HINTS}}": str(config.max_hints),
     }
     prompt = template
     for key, value in replacements.items():
@@ -203,6 +220,45 @@ def validate_reply(
     ]
 
 
+def select_hints(
+    text: str,
+    templates: list[Template],
+    used: set[str],
+    config: LlmRequirementSelectionConfig,
+) -> list[Hint]:
+    """Keep known, unused hint IDs; advice is optional, so a bad ID is dropped, not retried."""
+    by_id = {item.id: item for item in templates}
+    proposed = AdaptedResponse.model_validate(extract_json(text)).hints
+    kept = [name for name in dict.fromkeys(proposed) if name in by_id and name not in used]
+    return [
+        Hint(requirement_id=name, criteria=by_id[name].criterion)
+        for name in kept[: config.max_hints]
+    ]
+
+
+def always_cards(
+    templates: list[Template], used: set[str], config: LlmRequirementSelectionConfig
+) -> list[AdaptedRequirement]:
+    """Render configured specification-independent cards with their verification hints."""
+    by_id = {item.id: item for item in templates}
+    unknown = sorted(set(config.always_requirements) - set(by_id))
+    if unknown:
+        raise ValueError(f"Unknown always_requirements: {unknown}")
+    return [
+        AdaptedRequirement(
+            requirement_id=name,
+            original_criterion=by_id[name].criterion,
+            adapted_criterion=f"{by_id[name].criterion} {by_id[name].instructions or ''}".strip(),
+            parameters={},
+            explicit_in_spec=False,
+            implicit_reason="Applies to every web application",
+            rule=by_id[name].rule,
+        )
+        for name in config.always_requirements
+        if name not in used
+    ]
+
+
 def select_and_adapt(
     specification: str,
     config: LlmRequirementSelectionConfig,
@@ -214,7 +270,7 @@ def select_and_adapt(
         raise ValueError("Specification must not be blank")
     if config.min_requirements > config.max_requirements:
         raise ValueError("min_requirements must not exceed max_requirements")
-    templates = load_bank(config.bank)
+    templates = load_bank(config.bank, allow_external=config.allow_external_sources)
     chat = chat_client or OpenAIChatClient(
         api_base=config.api_base,
         model=config.model,
@@ -245,10 +301,13 @@ def select_and_adapt(
                 + reply[-6000:]
                 + "\n\nReturn the corrected JSON object only."
             )
+    requirements += always_cards(templates, {i.requirement_id for i in requirements}, config)
+    hints = select_hints(reply, templates, {i.requirement_id for i in requirements}, config)
     statistics = getattr(cached, "statistics", None)
     return AdaptedSelection(
         specification_sha256=hashlib.sha256(specification.encode("utf-8")).hexdigest(),
         requirements=requirements,
+        hints=hints,
         format_repairs=repairs,
         usage=SelectorUsage(
             router=TokenUsage.from_mapping(statistics() if callable(statistics) else {})

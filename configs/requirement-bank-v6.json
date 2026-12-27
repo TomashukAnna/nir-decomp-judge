@@ -1,0 +1,3078 @@
+[
+  {
+    "id": "ui.background_color",
+    "criterion": "Основной видимый фон имеет заданный цвет.",
+    "selector_text": "The page, layout, or main background uses a specified color.",
+    "selector_patterns": [
+      "\\b(?:layout|page|overall|main|canvas|body|global) background\\b",
+      "\\bbackground(?: color)?\\b"
+    ],
+    "applies_when": "ТЗ задаёт однозначный цвет основного фона. Составное требование покрывается только в части фона.",
+    "source_ids": [
+      "webgen-train-004927-R10"
+    ],
+    "rule": "code",
+    "parameters": {
+      "expected_color": "Цвет из ТЗ в формате #RRGGBB.",
+      "observed_colors": "Вычисленные RGB цвета видимой фоновой области на проверенных страницах."
+    },
+    "checker": "check_background_color",
+    "checker_status": "implemented"
+  },
+  {
+    "id": "account.access",
+    "criterion": "Пользователь может открыть свой личный кабинет.",
+    "selector_text": "Users can access their personal account, profile, or dashboard.",
+    "applies_when": "ТЗ предусматривает личный кабинет, профиль или эквивалентный раздел пользователя.",
+    "source_ids": [
+      "webgen-train-000762-R7",
+      "webgen-train-003852-R2"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "actor": "Роль пользователя и состояние входа, если это указано в ТЗ."
+    },
+    "instructions": "Проверь под нужной ролью, что пользователь может открыть отведённую ему страницу, раздел или панель. Зафиксируй действие и наблюдаемый результат. Ссылка без открывающегося содержимого не подтверждает доступ. Если нужное состояние входа создать не удалось, оставь требование без функционального вердикта.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "account.view_own_information",
+    "criterion": "В личном кабинете пользователь может просматривать свои персональные данные.",
+    "selector_text": "Users can view their own personal information in an account or profile area.",
+    "applies_when": "ТЗ требует отображать данные текущего пользователя. Обязательные поля ограничены теми, которые перечислены в ТЗ.",
+    "source_ids": [
+      "webgen-train-000485-R4",
+      "webgen-train-006153-R10"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "required_fields": "Поля, явно заданные в ТЗ. Пустой список допустим."
+    },
+    "instructions": "Открой кабинет пользователя с известными тестовыми данными. Сверь показанные значения с данными этой учётной записи. Посторонние данные и общие подписи не подтверждают требование. Если принадлежность данных установить не удалось, оставь требование без функционального вердикта.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "auth.login",
+    "criterion": "Пользователь указанной роли может войти в систему.",
+    "selector_text": "A user can log in, sign in, or authenticate with the application.",
+    "selector_patterns": [
+      "\\b(?:log[ -]?in|login|sign[ -]?in|authentication|authenticate)\\b"
+    ],
+    "applies_when": "ТЗ требует вход или авторизацию пользователя; способ входа не придумывается.",
+    "source_ids": [
+      "webgen-train-000026-R1",
+      "webgen-train-000286-R5",
+      "webgen-train-004145-R11",
+      "webgen-train-006217-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "actor": "Роль пользователя.",
+      "login_method": "Способ входа, если задан в ТЗ.",
+      "authenticated_state": "Наблюдаемый признак успешного входа."
+    },
+    "instructions": "Проверь переход из состояния без входа в авторизованное состояние нужной роли. Одна форма входа не подтверждает возможность авторизации. Если нет подходящих учётных данных, зафиксируй ограничение проверки.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "auth.registration",
+    "criterion": "Пользователь может создать учётную запись.",
+    "selector_text": "A new user can register or create an account.",
+    "selector_patterns": [
+      "\\b(?:register|registration|sign[ -]?up)\\b"
+    ],
+    "applies_when": "ТЗ предусматривает регистрацию пользователей, а не регистрацию событий или заявок.",
+    "source_ids": [
+      "webgen-train-000091-R2",
+      "webgen-train-003370-R6",
+      "webgen-train-006253-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "actor": "Роль новой учётной записи.",
+      "required_fields": "Поля регистрации, заданные в ТЗ."
+    },
+    "instructions": "Проверь создание новой учётной записи и наблюдаемый результат регистрации. Не требуй подтверждения email, телефона или конкретной сложности пароля, если этого нет в ТЗ.",
+    "checker_status": "not_applicable",
+    "specializes": "entity.create"
+  },
+  {
+    "id": "auth.password_reset",
+    "criterion": "Пользователь может восстановить доступ или сбросить пароль.",
+    "selector_text": "A user can recover account access or reset a password.",
+    "applies_when": "ТЗ прямо предусматривает восстановление доступа или сброс пароля.",
+    "source_ids": [
+      "webgen-train-000219-R3",
+      "webgen-train-000219-R4",
+      "webgen-train-001040-R3"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "operation": "Восстановление доступа или сброс пароля по ТЗ.",
+      "recovery_channel": "Канал восстановления, только если задан."
+    },
+    "instructions": "Проверь предусмотренный механизм восстановления и его результат. Не считай ссылку на неработающую форму достаточной. Отсутствие доступа к внешнему каналу отметь как ограничение наблюдения.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "account.change_password",
+    "criterion": "Пользователь может изменить пароль своей учётной записи.",
+    "selector_text": "An authenticated user can change their account password.",
+    "applies_when": "ТЗ требует смену пароля в существующей учётной записи.",
+    "source_ids": [
+      "webgen-train-000485-R5.3",
+      "webgen-train-000972-R11"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "actor": "Владелец учётной записи.",
+      "constraints": "Ограничения на смену пароля только из ТЗ."
+    },
+    "instructions": "Проверь возможность сохранить новый пароль и использовать его для своей учётной записи. Не смешивай смену пароля после входа со сбросом забытого пароля.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "account.edit_profile",
+    "criterion": "Пользователь может изменить данные своего профиля.",
+    "selector_text": "Users can edit or update information in their profile.",
+    "applies_when": "ТЗ предусматривает изменение профиля или персональных данных.",
+    "source_ids": [
+      "webgen-train-000485-R5.1",
+      "webgen-train-000501-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "actor": "Владелец профиля.",
+      "editable_fields": "Изменяемые поля из ТЗ."
+    },
+    "instructions": "Измени разрешённое поле и проверь отображение нового значения у того же пользователя. Просмотр профиля или редактирование чужих данных администратором не заменяют эту проверку.",
+    "checker_status": "not_applicable",
+    "specializes": "entity.update"
+  },
+  {
+    "id": "collection.browse",
+    "criterion": "Пользователь может просмотреть коллекцию объектов.",
+    "selector_text": "Users can browse or view a list or collection of domain objects.",
+    "applies_when": "ТЗ требует список, каталог, ленту или просмотр набора объектов.",
+    "source_ids": [
+      "webgen-train-000215-R5",
+      "webgen-train-000430-R3"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Тип объектов из ТЗ.",
+      "actor": "Роль, если задана.",
+      "visibility_scope": "Какие объекты должны быть доступны."
+    },
+    "instructions": "Найди представление коллекции и проверь доступность требуемых объектов. Пустое состояние допустимо оценивать только с учётом наличия данных; одна статичная надпись не доказывает просмотр коллекции.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "entity.details",
+    "criterion": "Пользователь может просмотреть сведения о выбранном объекте.",
+    "selector_text": "Users can open a selected item and view its details.",
+    "applies_when": "ТЗ требует подробности объекта, карточку или отдельное представление его данных.",
+    "source_ids": [
+      "webgen-train-000355-R6",
+      "webgen-train-000820-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Тип объекта.",
+      "required_fields": "Обязательные сведения из ТЗ или согласованной разметки."
+    },
+    "instructions": "Открой конкретный объект и сверь показанные сведения с ним. Проверь только заданные поля. Название объекта в списке не заменяет подробности, если ТЗ их требует.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "entity.create",
+    "criterion": "Пользователь может создать объект заданного типа.",
+    "selector_text": "Users can create a new domain object through the application.",
+    "applies_when": "ТЗ требует создание новой сущности; добавление в подборку или корзину рассматривается отдельно.",
+    "source_ids": [
+      "webgen-train-000326-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "actor": "Кто создаёт объект.",
+      "entity_type": "Создаваемый объект.",
+      "fields": "Данные из ТЗ.",
+      "creation_result": "Как распознаётся созданный объект."
+    },
+    "instructions": "Создай объект через доступный механизм и проверь результат создания. Не требуй конкретного маршрута, имени файла или backend, если они не заданы. Отдельно оценивай доступность объекта другим пользователям.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "entity.update",
+    "criterion": "Пользователь может изменить существующий объект.",
+    "selector_text": "Users can edit or update an existing domain object.",
+    "applies_when": "ТЗ требует редактирование данных существующего объекта.",
+    "source_ids": [
+      "webgen-train-000381-R3",
+      "webgen-train-000955-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "actor": "Кто может редактировать.",
+      "entity_type": "Объект.",
+      "editable_fields": "Поля, которые можно менять."
+    },
+    "instructions": "Измени данные существующего объекта и проверь актуальное значение у этого же объекта. Создание второй записи не подтверждает редактирование первой.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "entity.delete",
+    "criterion": "Пользователь может удалить выбранный объект.",
+    "selector_text": "Users can delete or remove a selected domain object.",
+    "applies_when": "ТЗ требует удаление сущности, а не только исключение её из списка избранного.",
+    "source_ids": [
+      "webgen-train-000955-R2",
+      "webgen-train-000972-R3"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "actor": "Кто может удалять.",
+      "entity_type": "Удаляемый объект.",
+      "deletion_scope": "Удаление или архивирование согласно ТЗ."
+    },
+    "instructions": "Удали выбранный объект и проверь, что он больше не доступен в предусмотренной области. Не навязывай безвозвратное удаление из хранилища или диалог подтверждения без основания в ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "collection.filter_by_field",
+    "criterion": "Фильтр оставляет объекты, удовлетворяющие заданному условию.",
+    "selector_text": "Users can filter a list using a specified field, value, or condition.",
+    "applies_when": "ТЗ задаёт поле или однозначное условие фильтрации; семантические предпочтения сюда не входят.",
+    "source_ids": [
+      "webgen-train-001028-R4",
+      "webgen-train-001549-R17",
+      "webgen-train-001549-R18"
+    ],
+    "rule": "code",
+    "parameters": {
+      "entity_type": "Объекты.",
+      "predicate": "Условие фильтра из ТЗ.",
+      "reference_items": "Известные исходные объекты.",
+      "observed_results": "Результаты применения фильтра."
+    },
+    "instructions": "Будущий checker должен вычислить ожидаемый набор по условию и сравнить его с результатами фильтра. Не подменяй требования к полям фильтра собственными предположениями.",
+    "checker_status": "planned"
+  },
+  {
+    "id": "collection.sort",
+    "criterion": "Объекты упорядочиваются по заданному критерию.",
+    "selector_text": "Users can sort a list of objects by a specified criterion.",
+    "applies_when": "ТЗ требует сортировку; поле и направление должны быть определены перед применением checker.",
+    "source_ids": [
+      "webgen-train-004943-R5",
+      "webgen-train-004983-R8"
+    ],
+    "rule": "code",
+    "parameters": {
+      "sort_key": "Поле сортировки.",
+      "direction": "Направление из ТЗ или явно зафиксированной трактовки.",
+      "observed_values": "Значения в показанном порядке."
+    },
+    "instructions": "Будущий checker должен проверить порядок по выбранному полю. Если критерий не задан, сначала требуется трактовка, а не произвольный выбор поля или направления.",
+    "checker_status": "planned"
+  },
+  {
+    "id": "form.submit",
+    "criterion": "Пользователь может отправить заполненную форму.",
+    "selector_text": "Users can complete and submit a form.",
+    "applies_when": "ТЗ требует отправку формы, анкеты, заявки или идеи.",
+    "source_ids": [
+      "webgen-train-000098-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "form": "Назначение формы.",
+      "payload": "Отправляемые поля из ТЗ.",
+      "destination": "Получатель, если задан.",
+      "expected_result": "Наблюдаемый результат отправки."
+    },
+    "instructions": "Заполни форму и выполни отправку; проверь приём данных предусмотренной частью системы. Кнопка или локальное сообщение без обработки не подтверждают передачу на сервер, если сервер явно требуется.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "form.required_fields",
+    "criterion": "Отправка с незаполненными обязательными полями отклоняется.",
+    "selector_text": "A form blocks submission and identifies missing required fields.",
+    "applies_when": "Обязательность полей задана в ТЗ или отдельно зафиксированной трактовке.",
+    "source_ids": [
+      "webgen-train-000917-R6",
+      "webgen-train-005370-R2"
+    ],
+    "rule": "code",
+    "parameters": {
+      "required_fields": "Согласованный список обязательных полей.",
+      "form": "Проверяемая форма.",
+      "submission_observation": "Результат попытки отправки с пустым обязательным полем."
+    },
+    "instructions": "Будущий checker должен проверить блокировку отправки при пустом обязательном поле. Нельзя считать произвольные поля обязательными. Атрибут required сам по себе не доказывает блокировку реальной отправки.",
+    "checker_status": "planned"
+  },
+  {
+    "id": "form.email_format",
+    "criterion": "Поле email проверяет формат адреса.",
+    "selector_text": "An email input validates the format of an email address.",
+    "applies_when": "ТЗ явно требует проверку email; само наличие поля email недостаточно для выбора шаблона.",
+    "source_ids": [
+      "webgen-train-000917-R7",
+      "webgen-train-005370-R1"
+    ],
+    "rule": "code",
+    "parameters": {
+      "field": "Поле email.",
+      "format_contract": "Согласованная трактовка допустимого формата.",
+      "observations": "Принятие или отклонение ввода."
+    },
+    "instructions": "Будущий checker должен проверять предусмотренные ограничения формата. Не добавляй проверку существования ящика, доставки письма или подтверждения email без требования в ТЗ.",
+    "checker_status": "planned"
+  },
+  {
+    "id": "file.upload",
+    "criterion": "Пользователь может загрузить файл в приложение.",
+    "selector_text": "Users can upload a file or document to the application.",
+    "selector_patterns": [
+      "\\bupload(?:ing)? (?:[a-z-]+ )*(?:files?|documents?)\\b"
+    ],
+    "applies_when": "ТЗ предусматривает передачу пользовательского файла приложению.",
+    "source_ids": [
+      "webgen-train-000091-R4",
+      "webgen-train-000112-R3",
+      "webgen-train-001120-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "file_type": "Тип файла из ТЗ.",
+      "destination": "Назначение загрузки.",
+      "constraints": "Ограничения, только если заданы."
+    },
+    "instructions": "Передай файл и проверь его принятие в предусмотренный процесс. Поле выбора файла не подтверждает загрузку или обработку. Ошибку обработки отделяй от успешного приёма файла.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "file.download",
+    "criterion": "Пользователь может скачать выбранный ресурс.",
+    "selector_text": "Users can download a selected file, document, or resource.",
+    "selector_patterns": [
+      "\\bdownload(?:ing)?\\b"
+    ],
+    "applies_when": "ТЗ требует скачивание файлов или результатов.",
+    "source_ids": [
+      "webgen-train-000091-R6",
+      "webgen-train-001628-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "resource": "Что скачивается.",
+      "expected_format": "Формат, если задан.",
+      "access_conditions": "Условия доступа из ТЗ."
+    },
+    "instructions": "Проверь получение содержимого нужного ресурса и соответствие его назначению. Кнопка, пустой файл или переименованное расширение не подтверждают результат.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "data.export",
+    "criterion": "Пользователь может экспортировать данные в требуемом представлении.",
+    "selector_text": "Users can export data in a requested format or representation.",
+    "applies_when": "ТЗ требует экспорт и задаёт данные или целевой формат.",
+    "source_ids": [
+      "webgen-train-001473-R5",
+      "webgen-train-001473-R6",
+      "webgen-train-002087-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "data_scope": "Какие данные экспортируются.",
+      "target_format": "Формат из ТЗ.",
+      "required_content": "Что должно сохраниться в результате."
+    },
+    "instructions": "Выполни экспорт и проверь структуру, формат и соответствие содержимого исходным данным. Наличие пункта меню или нужного расширения не доказывает корректность экспорта.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "data.convert",
+    "criterion": "Приложение преобразует исходные данные в заданный формат.",
+    "selector_text": "The application converts source data into a specified format.",
+    "applies_when": "ТЗ явно требует преобразование файла или данных.",
+    "source_ids": [
+      "webgen-train-000091-R1",
+      "webgen-train-000112-R2"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "source_format": "Входной формат.",
+      "target_format": "Выходной формат.",
+      "preserved_semantics": "Какие сведения или структура должны сохраниться."
+    },
+    "instructions": "Проверь обработку подходящего входа и пригодность результата для указанного назначения. Не считай замену расширения преобразованием. Предметные особенности форматов уточняются из ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "data.persistence",
+    "criterion": "Сохранённые данные доступны при последующем обращении.",
+    "selector_text": "Saved data persists and remains available when the user returns.",
+    "selector_patterns": [
+      "(?=.*\\b(?:add|create|edit|update|delete|manage)\\b)(?=.*\\b(?:data|database|record|information|content|page|table)\\b)"
+    ],
+    "applies_when": "ТЗ или принятая разметка требует сохранение и последующее чтение данных.",
+    "source_ids": [
+      "webgen-train-000955-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Сохраняемые данные.",
+      "readback_scope": "Повторное открытие, сессия или другой пользователь только по ТЗ.",
+      "fields": "Проверяемые значения."
+    },
+    "instructions": "Сохрани данные и сравни их при повторном обращении в заданной области. Не требуй серверную базу или сохранность между устройствами, если ТЗ этого не задаёт.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "content.publish",
+    "criterion": "Пользователь может опубликовать свой материал.",
+    "selector_text": "Users can publish their own content, post, or material.",
+    "applies_when": "ТЗ требует публикацию или размещение пользовательского контента.",
+    "source_ids": [
+      "webgen-train-000219-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "content_type": "Тип материала.",
+      "author": "Роль автора.",
+      "publication_destination": "Где появляется публикация."
+    },
+    "instructions": "Опубликуй материал и проверь его появление в предусмотренном разделе с введёнными данными. Показ другим пользователям и модерация включаются только при наличии соответствующего требования.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "content.favorites",
+    "criterion": "Пользователь может добавить объект в избранное.",
+    "selector_text": "Users can add an item to favorites, bookmarks, or a saved list.",
+    "applies_when": "ТЗ предусматривает избранное или сохранение понравившихся материалов.",
+    "source_ids": [
+      "webgen-train-000972-R12",
+      "webgen-train-006592-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Сохраняемый объект.",
+      "actor": "Владелец подборки."
+    },
+    "instructions": "Добавь объект в избранное и проверь его наличие у этого пользователя. Копирование, публикация или удаление объекта не заменяют изменение членства в избранном.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "group.join",
+    "criterion": "Пользователь может присоединиться к существующей группе.",
+    "selector_text": "Users can join an existing group, community, or team.",
+    "applies_when": "ТЗ требует вступление в группу или чат-комнату; заявка на коммерческое сотрудничество сюда не относится.",
+    "source_ids": [
+      "webgen-train-001549-R4",
+      "webgen-train-006148-R10"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "group_type": "Группа или комната.",
+      "actor": "Вступающий пользователь.",
+      "membership_result": "Признак участия."
+    },
+    "instructions": "Присоединись к выбранной группе и проверь изменение членства или доступ к участию согласно ТЗ. Открытие страницы группы не доказывает вступление.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "messaging.send",
+    "criterion": "Пользователь может отправить сообщение получателю или в канал.",
+    "selector_text": "Users can send a message to another user, group, or channel.",
+    "applies_when": "ТЗ предусматривает отправку пользовательских сообщений.",
+    "source_ids": [
+      "webgen-train-001056-R5",
+      "webgen-train-004786-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "sender": "Отправитель.",
+      "destination": "Получатель или канал.",
+      "message_type": "Тип содержимого из ТЗ."
+    },
+    "instructions": "Отправь сообщение в нужный канал или адресату и проверь результат отправки. Системное уведомление и самостоятельный ответ бота не заменяют отправку пользователем.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "messaging.delivery",
+    "criterion": "Сообщение становится доступным нужному получателю.",
+    "selector_text": "A sent message becomes available to its intended recipient.",
+    "applies_when": "ТЗ требует получение сообщений или их доступность участникам.",
+    "source_ids": [
+      "webgen-train-001055-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "recipient": "Кому доставляется сообщение.",
+      "channel": "Канал.",
+      "timing": "Оперативность, только если задана."
+    },
+    "instructions": "Сверь отправленное сообщение с полученным в нужном канале. Собственное эхо отправителя не доказывает доставку другому участнику. Не задавай численный предел задержки без основания в ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "notifications.event",
+    "criterion": "Система уведомляет пользователя о заданном событии.",
+    "selector_text": "The system notifies a user when a specified event occurs.",
+    "applies_when": "ТЗ явно требует уведомления о событии.",
+    "source_ids": [
+      "webgen-train-001052-R6",
+      "webgen-train-001052-R7",
+      "webgen-train-001689-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "event": "Событие из ТЗ.",
+      "recipient": "Получатель.",
+      "channel": "Канал, если задан."
+    },
+    "instructions": "Вызови предусмотренное событие и проверь соответствующее уведомление нужному пользователю. Раздел уведомлений без связи с событием не подтверждает работу механизма.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "cart.add",
+    "criterion": "Пользователь может добавить выбранный товар в корзину покупок.",
+    "selector_text": "Users can add a selected product or item to a shopping cart.",
+    "applies_when": "ТЗ требует корзину покупок; корзина удалённых файлов или записей исключается.",
+    "source_ids": [
+      "webgen-train-001232-R3",
+      "webgen-train-002859-R3"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "product": "Товар.",
+      "cart_owner": "Пользователь или сессия по ТЗ."
+    },
+    "instructions": "Добавь выбранный товар и проверь его появление в корзине покупок. Запись должна соответствовать товару; корзина удалённых объектов не является торговой корзиной.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "cart.change_quantity",
+    "criterion": "Пользователь может изменить количество товара в корзине.",
+    "selector_text": "Users can change the quantity of an item in a shopping cart.",
+    "applies_when": "ТЗ требует увеличение или уменьшение количества в торговой корзине.",
+    "source_ids": [
+      "webgen-train-002859-R5",
+      "webgen-train-002859-R6"
+    ],
+    "rule": "code",
+    "parameters": {
+      "product": "Товар.",
+      "operation": "Увеличение или уменьшение по ТЗ.",
+      "before": "Количество до действия.",
+      "after": "Наблюдённое количество после.",
+      "constraints": "Допустимые границы, если заданы."
+    },
+    "instructions": "Будущий checker должен сравнить количество до и после нужного действия. Не добавляй правила остатков, минимального заказа или автоматического удаления при нуле без основания в ТЗ.",
+    "checker_status": "planned"
+  },
+  {
+    "id": "checkout.create_order",
+    "criterion": "Пользователь может оформить заказ.",
+    "selector_text": "Users can complete checkout and place an order.",
+    "applies_when": "ТЗ предусматривает создание заказа; успешная оплата не предполагается автоматически.",
+    "source_ids": [
+      "webgen-train-000001-R1",
+      "webgen-train-000430-R5",
+      "webgen-train-001232-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "order_type": "Тип заказа.",
+      "order_data": "Состав заказа по ТЗ.",
+      "confirmation": "Как распознаётся оформленный заказ."
+    },
+    "instructions": "Оформи заказ и проверь его сохранённый результат. Если источник требует только просмотр заказов, этот шаблон не добавляй. Оплату и дальнейшие статусы оценивай отдельно.",
+    "checker_status": "not_applicable",
+    "specializes": "entity.create"
+  },
+  {
+    "id": "checkout.cancel_order",
+    "criterion": "Пользователь может отменить существующий заказ.",
+    "selector_text": "Users can cancel an existing order or booking.",
+    "applies_when": "ТЗ явно предусматривает отмену заказа.",
+    "source_ids": [
+      "webgen-train-000001-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "order": "Заказ.",
+      "actor": "Кто может отменить.",
+      "expected_state": "Результат отмены по ТЗ."
+    },
+    "instructions": "Отмени существующий заказ и проверь актуальный статус или прекращение его действия. Не требуй возврата денег или удаления записи, если это не задано.",
+    "checker_status": "not_applicable",
+    "source_notes": {}
+  },
+  {
+    "id": "payment.pay",
+    "criterion": "Пользователь может оплатить заказ или услугу.",
+    "selector_text": "Users can pay for an order, purchase, booking, or service.",
+    "selector_patterns": [
+      "\\b(?:make |process )?payments?\\b",
+      "\\bpay for\\b",
+      "\\bpay(?:ment|ments)? operations?\\b"
+    ],
+    "applies_when": "ТЗ требует выполнение оплаты, а не только хранение платёжных реквизитов.",
+    "source_ids": [
+      "webgen-train-000001-R5",
+      "webgen-train-000798-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "payment_object": "Что оплачивается.",
+      "method": "Способ из ТЗ.",
+      "expected_result": "Предусмотренный результат оплаты."
+    },
+    "instructions": "Проверь предусмотренный платёжный поток и его результат в разрешённом тестовом режиме. Наличие кнопки или ввод реквизитов не подтверждают оплату. Не выполняй реальные финансовые операции.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "statistics.view",
+    "criterion": "Пользователь может просмотреть статистику по заданным объектам.",
+    "selector_text": "Users can view statistics, analytics, or metrics about domain objects.",
+    "applies_when": "ТЗ требует статистические показатели; конкретные формулы обязательны только при их задании.",
+    "source_ids": [
+      "webgen-train-002536-R4",
+      "webgen-train-004388-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Объекты статистики.",
+      "metrics": "Показатели из ТЗ.",
+      "data_scope": "На каких данных основана статистика."
+    },
+    "instructions": "Проверь наличие требуемых показателей и их связь с данными. График без соответствующих данных не достаточен. Для заданной формулы нужна отдельная точная проверка расчёта.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "schedule.create",
+    "criterion": "Пользователь может запланировать событие или занятие.",
+    "selector_text": "Users can schedule an event, appointment, session, or activity.",
+    "applies_when": "ТЗ предусматривает планирование встречи, сессии или занятия.",
+    "source_ids": [
+      "webgen-train-006180-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "event_type": "Что планируется.",
+      "participants": "Участники, если заданы.",
+      "time_fields": "Дата и время по ТЗ."
+    },
+    "instructions": "Создай запись расписания и проверь, что она относится к нужному событию и времени. Показ календаря не доказывает возможность планирования.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "progress.view",
+    "criterion": "Пользователь может просматривать прогресс по работе или цели.",
+    "selector_text": "Users can view progress toward a task, goal, or activity.",
+    "applies_when": "ТЗ требует отслеживание прогресса проекта, цели или обучения.",
+    "source_ids": [
+      "webgen-train-006276-R17"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "tracked_object": "Работа, цель или обучение.",
+      "progress_definition": "Что понимается под прогрессом по ТЗ.",
+      "source_state": "Связанные данные о выполнении."
+    },
+    "instructions": "Проверь отображение прогресса и его соответствие связанным данным. Изменение прогресса обязательно только при соответствующем требовании; не вводи собственную процентную формулу.",
+    "checker_status": "not_applicable",
+    "source_notes": {}
+  },
+  {
+    "id": "page.branding",
+    "criterion": "Приложение отображает заданное название.",
+    "selector_text": "The application visibly displays a specified name, title, or brand.",
+    "applies_when": "ТЗ явно задаёт название приложения, сайта или игры.",
+    "source_ids": [
+      "webgen-train-000244-R2",
+      "webgen-train-000895-R1"
+    ],
+    "rule": "code",
+    "parameters": {
+      "expected_name": "Название из ТЗ.",
+      "target_scope": "Видимая область или title, только если область задана.",
+      "observed_text": "Наблюдаемый текст."
+    },
+    "instructions": "Будущий checker должен проверить наличие заданного названия в допустимой области. Не требуй одновременно favicon, домен и HTML title, если ТЗ задаёт лишь название.",
+    "checker_status": "planned"
+  },
+  {
+    "id": "ui.responsive",
+    "criterion": "Интерфейс адаптируется к заданным устройствам или размерам экрана.",
+    "selector_text": "The interface adapts to specified devices, screen sizes, or mobile layouts.",
+    "applies_when": "ТЗ явно требует адаптивную веб-компоновку; адаптивные объекты CAD не относятся к этому шаблону.",
+    "source_ids": [
+      "webgen-train-000317-R4",
+      "webgen-train-000467-R2",
+      "webgen-train-002509-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "devices": "Устройства или диапазон размеров из ТЗ.",
+      "functional_scope": "Доступные функции и элементы."
+    },
+    "instructions": "Проверь компоновку и доступность функций на требуемых типах экранов. Не вводи конкретные breakpoints или отдельное мобильное приложение, если они не заданы.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "content.preview",
+    "criterion": "Пользователь может предварительно просмотреть создаваемый материал.",
+    "selector_text": "Users can preview content before publishing, saving, or submitting it.",
+    "applies_when": "ТЗ требует предварительный просмотр формы, файла или результата.",
+    "source_ids": [
+      "webgen-train-000098-R7",
+      "webgen-train-001377-R6",
+      "webgen-train-001458-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "content_type": "Просматриваемый материал.",
+      "input_state": "Текущие данные редактирования.",
+      "timing": "Обновление в реальном времени, только если задано."
+    },
+    "instructions": "Измени входные данные и проверь соответствие предварительного просмотра текущему результату. Если ТЗ не требует обновления в реальном времени, отдельная команда предпросмотра допустима.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "history.view",
+    "criterion": "Пользователь может просмотреть историю заданных действий или объектов.",
+    "selector_text": "Users can view the history of specified actions, records, or objects.",
+    "applies_when": "ТЗ предусматривает историю, но не требует произвольно добавлять её к каждой операции.",
+    "source_ids": [
+      "webgen-train-000153-R4",
+      "webgen-train-000327-R6",
+      "webgen-train-001232-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "history_type": "Какие действия или объекты отражаются.",
+      "owner_scope": "Свои или общие записи по ТЗ.",
+      "required_fields": "Поля истории, если заданы."
+    },
+    "instructions": "Проверь наличие соответствующих прошлых записей и их связь с нужным пользователем или объектом. Пустая декоративная страница истории не подтверждает сохранение действий.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "form.autosave",
+    "criterion": "Изменённые данные формы сохраняются автоматически.",
+    "selector_text": "Form changes are saved automatically without an explicit user action.",
+    "applies_when": "ТЗ прямо требует автосохранение формы или её данных.",
+    "source_ids": [
+      "webgen-train-001719-R7",
+      "webgen-train-000955-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "form_type": "Форма или объект формы из ТЗ.",
+      "edited_field": "Изменяемое поле.",
+      "save_trigger": "Событие автосохранения, только если задано."
+    },
+    "instructions": "Измени поле, дождись предусмотренного события и открой ту же форму повторно. PASS требует увидеть сохранённое значение; индикатор без восстановления значения недостаточен.",
+    "checker_status": "not_applicable",
+    "specializes": "data.persistence"
+  },
+  {
+    "id": "form.dependent_fields_update",
+    "criterion": "Изменение исходного поля обновляет связанные поля по заданному правилу.",
+    "selector_text": "Changing one form field automatically updates related fields according to a rule.",
+    "applies_when": "ТЗ явно требует связи, взаимодействия или автоматического обновления полей формы.",
+    "source_ids": [
+      "webgen-train-001162-R8",
+      "webgen-train-001162-R9",
+      "webgen-train-001719-R2",
+      "webgen-train-001719-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "source_field": "Поле, изменение которого запускает обновление.",
+      "dependent_field": "Связанное поле.",
+      "update_rule": "Правило обновления только в той мере, в которой оно задано ТЗ."
+    },
+    "instructions": "Измени исходное поле и наблюдай связанное. Наличие двух полей или статичное демонстрационное значение не подтверждает обновление.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "form.state_restore",
+    "criterion": "После сохранения или перезапуска доступно последнее требуемое состояние формы.",
+    "selector_text": "The required form state is restored after saving, reloading, or restarting.",
+    "applies_when": "ТЗ требует кэширование, восстановление состояния или дальнейшее редактирование сохранённой формы.",
+    "source_ids": [
+      "webgen-train-000955-R3",
+      "webgen-train-000955-R4",
+      "webgen-train-000955-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "form_type": "Форма или конфигурация из ТЗ.",
+      "state_scope": "Какие поля или структура должны быть восстановлены.",
+      "restore_event": "Перезапуск, повторное открытие или иное событие из ТЗ."
+    },
+    "instructions": "Сохрани форму, выполни допустимое событие восстановления и заново открой её. PASS требует совпадения предусмотренных полей и значений, а не создания второй пустой формы.",
+    "checker_status": "not_applicable",
+    "specializes": "data.persistence"
+  },
+  {
+    "id": "form.validation_feedback",
+    "criterion": "При ошибочном вводе система показывает относящееся к полю понятное сообщение.",
+    "selector_text": "Invalid form input shows a clear validation message associated with the relevant field.",
+    "applies_when": "ТЗ требует обнаружение ошибок, проверку формата или подсказки об ошибках ввода.",
+    "source_ids": [
+      "webgen-train-005450-R1",
+      "webgen-train-005450-R2",
+      "webgen-train-005450-R4",
+      "webgen-train-005450-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "field": "Проверяемое поле.",
+      "constraint": "Ограничение из ТЗ.",
+      "invalid_value": "Значение, нарушающее указанное ограничение."
+    },
+    "instructions": "Введи некорректное значение и проверь, что сообщение связано с нарушенным полем и ограничением. Одно лишь блокирование формы или общая несвязанная надпись не подтверждают критерий.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "workflow.status_transition",
+    "criterion": "Успешное действие переводит объект в предусмотренное состояние, видимое пользователю.",
+    "selector_text": "A successful action moves an object to the expected visible status or state.",
+    "applies_when": "ТЗ требует обновление, подтверждение, отмену или иной статусный переход объекта.",
+    "source_ids": [
+      "webgen-train-001738-R7",
+      "webgen-train-001738-R8",
+      "webgen-train-003142-R1",
+      "webgen-train-003142-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Объект процесса.",
+      "action": "Действие пользователя или системы.",
+      "expected_state": "Состояние после действия, если оно задано ТЗ."
+    },
+    "instructions": "Выполни действие и проверь новое состояние в карточке, списке или результате операции. Кнопка без изменения статуса и статичный бейдж не подтверждают переход.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "result.input_traceability",
+    "criterion": "Показанный результат относится к конкретному введённому или загруженному пользователем объекту.",
+    "selector_text": "A displayed result is traceable to a specific object entered or uploaded by the user.",
+    "selector_patterns": [
+      "(?=.*\\b(?:enter|input|upload|submit)\\b)(?=.*\\b(?:analysis|convert|generate|prediction|process|report|result|verify)\\b)"
+    ],
+    "applies_when": "ТЗ требует проверку, расчёт, диагностику или результат обработки входных данных.",
+    "source_ids": [
+      "webgen-train-001977-R5",
+      "webgen-train-001977-R6",
+      "webgen-train-004856-R1",
+      "webgen-train-004856-R2"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "input_object": "Введённый или загруженный объект.",
+      "operation": "Проверка, расчёт или диагностика из ТЗ.",
+      "result_scope": "Ожидаемая связь результата с входом."
+    },
+    "instructions": "Используй различимый вход и проверь, что результат относится к нему. Заготовленный успешный результат, не меняющийся при другом входе, не подтверждает критерий.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "view.drilldown",
+    "criterion": "Пользователь переходит от сводных данных к деталям выбранного объекта.",
+    "selector_text": "Users can navigate from a summary view to details of a selected item.",
+    "applies_when": "ТЗ прямо требует детализацию или переход от общего представления к подробному.",
+    "source_ids": [
+      "webgen-train-000836-R1",
+      "webgen-train-000836-R6",
+      "webgen-train-000836-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "summary_view": "Сводное представление.",
+      "entity_type": "Выбираемый объект.",
+      "required_details": "Сведения, если они перечислены ТЗ."
+    },
+    "instructions": "Выбери элемент в сводке и проверь, что открывшиеся сведения относятся именно к нему. Одновременный вывод несвязанных сводки и деталей не подтверждает переход.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "data.realtime_refresh",
+    "criterion": "Представление обновляется после изменения данных без ручной перезагрузки.",
+    "selector_text": "A view refreshes after data changes without a manual page reload.",
+    "selector_patterns": [
+      "\\breal[ -]?time\\b"
+    ],
+    "applies_when": "ТЗ явно требует обновление в реальном времени или равнозначное поведение.",
+    "source_ids": [
+      "webgen-train-001013-R9",
+      "webgen-train-000836-R8",
+      "webgen-train-001052-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "view": "Обновляемое представление.",
+      "change_source": "Событие или данные, вызывающие обновление.",
+      "observed_update": "Изменение, ожидаемое по ТЗ."
+    },
+    "instructions": "Создай наблюдаемое изменение и проверь обновление без ручной перезагрузки. Если источник события недоступен, верни NA с ограничением проверки, а не FAIL.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "history.action_persistence",
+    "criterion": "История содержит выполненное действие или созданный объект и сохраняет требуемую связь с пользователем.",
+    "selector_text": "History records a completed action or created object and keeps its required user link.",
+    "applies_when": "ТЗ требует историю заказов, покупок, платежей или действий.",
+    "source_ids": [
+      "webgen-train-003449-R6",
+      "webgen-train-003449-R7",
+      "webgen-train-003142-R5",
+      "webgen-train-001232-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "action_or_entity": "Действие или объект, который должен попасть в историю.",
+      "history_type": "Требуемая история.",
+      "owner_scope": "Связь записи с пользователем, если она задана."
+    },
+    "instructions": "Выполни действие или используй известную запись, затем проверь её появление в требуемой истории. Декоративная страница с фиксированными строками не подтверждает сохранение действия.",
+    "checker_status": "not_applicable",
+    "specializes": "history.view"
+  },
+  {
+    "id": "ui.component_color",
+    "criterion": "Указанные элементы интерфейса имеют заданный цвет.",
+    "selector_text": "Specified interface components, controls, or blocks use a given color.",
+    "selector_patterns": [
+      "\\b(?:components?|controls?|ui blocks?|ui elements?|buttons?)\\b"
+    ],
+    "applies_when": "ТЗ задаёт однозначный цвет компонентов, элементов управления или акцентов и область применения этого цвета.",
+    "source_ids": [
+      "webgen-train-000001-R14",
+      "webgen-train-000026-R10",
+      "webgen-train-000091-R9",
+      "webgen-train-001719-R12"
+    ],
+    "rule": "code",
+    "parameters": {
+      "target_scope": "Элементы или области окрашивания из ТЗ.",
+      "expected_color": "Однозначно заданный цвет в формате #RRGGBB.",
+      "observed_colors": "Вычисленные RGB-цвета выбранных видимых элементов."
+    },
+    "instructions": "Определи нужную область и свойство цвета, затем передай вычисленные цвета checker. Не сравнивай цвет текста с требованием к заливке и не выноси PASS без наблюдений.",
+    "checker": "check_component_color",
+    "checker_status": "implemented"
+  },
+  {
+    "id": "collection.search",
+    "criterion": "Пользователь может находить объекты, соответствующие запросу.",
+    "selector_text": "Users can search for objects that match a text query or search term.",
+    "selector_patterns": [
+      "\\b(?:search|find)(?:ing)?\\b"
+    ],
+    "applies_when": "ТЗ требует поиск по тексту, ключевым словам или иной явно заданной области поиска.",
+    "source_ids": [
+      "webgen-train-000153-R2",
+      "webgen-train-000326-R5",
+      "webgen-train-001977-R10",
+      "webgen-train-003142-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "entity_type": "Тип искомых объектов.",
+      "search_scope": "Поля или смысловая область поиска из ТЗ.",
+      "query": "Проверочный запрос, связанный с доступными объектами."
+    },
+    "instructions": "Выполни запрос и проверь изменение результатов в требуемой области поиска. Поле ввода без изменения результатов не подтверждает поиск; не требуй ранжирование, если оно не задано ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "booking.create",
+    "criterion": "Пользователь может забронировать выбранный ресурс или услугу.",
+    "selector_text": "Users can book or reserve a selected resource, service, date, or time slot.",
+    "selector_patterns": [
+      "\\b(?:booking|book|reservation|reserve)\\b"
+    ],
+    "applies_when": "ТЗ прямо требует бронирование ресурса, услуги, помещения, поездки или временного интервала.",
+    "source_ids": [
+      "webgen-train-003061-R1",
+      "webgen-train-003119-R11",
+      "webgen-train-004145-R7",
+      "webgen-train-004288-R2",
+      "webgen-train-006153-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "resource": "Бронируемый ресурс или услуга.",
+      "period": "Дата или интервал, только если он задан ТЗ.",
+      "booking_result": "Наблюдаемый результат успешного бронирования."
+    },
+    "instructions": "Выбери ресурс, укажи требуемые данные и заверши бронирование. PASS требует подтверждения или записи именно для выбранного ресурса; календарь или форма без результата недостаточны.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "permissions.private_resource_access",
+    "criterion": "Приватный ресурс доступен только его участникам.",
+    "selector_text": "A private resource is accessible only to its authorized members or participants.",
+    "applies_when": "ТЗ прямо ограничивает доступ к приватному разговору, переписке или другому ресурсу его участниками.",
+    "source_ids": [
+      "webgen-train-000457-R13",
+      "webgen-train-001569-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "resource": "Приватный ресурс.",
+      "allowed_actors": "Участники, которым разрешён доступ.",
+      "denied_actor": "Пользователь без участия, если тестовое состояние доступно."
+    },
+    "instructions": "Проверь доступ участника и, если возможно, недоступность ресурса неучастнику. Скрытый пункт меню сам по себе не доказывает защиту прямого доступа; если вторую роль подготовить нельзя, зафиксируй ограничение проверки.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "report.generate",
+    "criterion": "Пользователь может сформировать требуемый отчёт по заданным данным.",
+    "selector_text": "Users can generate a requested report from specified data.",
+    "applies_when": "ТЗ требует формирование или создание отчёта, а не только просмотр статичной страницы с его названием.",
+    "source_ids": [
+      "webgen-train-005653-R6",
+      "webgen-train-005848-R7",
+      "webgen-train-006226-R15",
+      "webgen-train-006269-R13",
+      "webgen-train-006276-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "data_scope": "Данные, по которым строится отчёт.",
+      "report_scope": "Содержание или вид отчёта из ТЗ.",
+      "output_format": "Формат, если он задан."
+    },
+    "instructions": "Сформируй или открой отчёт и проверь его связь с требуемыми данными. Статичный шаблон с несвязанными значениями не подтверждает формирование отчёта.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "permissions.authorize_action",
+    "criterion": "Одну и ту же операцию над объектом можно завершить только с необходимым разрешением.",
+    "selector_text": "The same action is allowed or denied according to role or permission.",
+    "applies_when": "ТЗ ограничивает конкретную операцию по роли или праву.",
+    "source_ids": [
+      "webgen-train-000762-R9",
+      "webgen-train-000762-R10",
+      "webgen-train-000762-R11",
+      "webgen-train-000762-R13",
+      "webgen-train-005400-R7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "action": "Операция и объект.",
+      "permission": "Кто может и кто не может её выполнить."
+    },
+    "instructions": "Сопоставь пути разрешённой и запрещённой операции, если разграничение следует из ТЗ. В первом должно быть достижимо изменение, во втором оно исключено. Скрытая кнопка сама по себе ничего не доказывает.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "permissions.configure",
+    "criterion": "Изменение разрешения меняет доступность указанного действия в выбранной области.",
+    "selector_text": "An authorized user can configure permissions and the updated policy takes effect.",
+    "applies_when": "В ТЗ предусмотрено управление разрешениями, а не только заранее заданные роли.",
+    "source_ids": [
+      "webgen-train-001883-R5",
+      "webgen-train-002509-R3",
+      "webgen-train-002509-R4",
+      "webgen-train-002509-R5",
+      "webgen-train-002536-R8",
+      "webgen-train-003852-R10",
+      "webgen-train-005121-R8",
+      "webgen-train-006497-R12"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "subject": "Пользователь, роль или группа.",
+      "scope": "Объект и действие."
+    },
+    "instructions": "Проследи изменение настройки и её чтение при следующей проверке доступа для того же субъекта и объекта. Убедись, что правило связано с выбранной областью.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "membership.invite",
+    "criterion": "Адресат получает возможность присоединиться именно к тому сообществу, в которое его пригласили.",
+    "selector_text": "Invite a particular user to join a selected group, chat or shop.",
+    "applies_when": "ТЗ предусматривает приглашение участника в существующую группу или организацию.",
+    "source_ids": [
+      "webgen-train-001548-R8",
+      "webgen-train-003685-R3"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "recipient": "Кого приглашают.",
+      "target": "Куда приглашают."
+    },
+    "instructions": "Проверь передачу адресата и идентификатора группы в механизм приглашения и связь с доступным адресату действием. Канал и подтверждение бери из ТЗ. Не требуй автоматического вступления.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "contacts.add_friend",
+    "criterion": "После предусмотренного процесса добавления выбранный человек появляется в друзьях пользователя.",
+    "selector_text": "Add a selected person as a friend.",
+    "applies_when": "Пользователи могут добавлять друг друга в друзья.",
+    "source_ids": [
+      "webgen-train-001548-R9",
+      "webgen-train-006470-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "owner": "Инициатор.",
+      "person": "Выбранный человек."
+    },
+    "instructions": "Проверь, что создаётся связь именно между этой парой и она используется при выводе друзей. Если предусмотрено подтверждение, отличай ожидающую заявку от принятой.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "content.share",
+    "criterion": "Пользователь может поделиться выбранным материалом так, что по переданной ссылке или через указанный канал доступен именно этот материал.",
+    "selector_text": "Share an existing item, album, product or project with others.",
+    "applies_when": "ТЗ прямо требует поделиться существующим объектом.",
+    "source_ids": [
+      "webgen-train-000972-R13",
+      "webgen-train-001120-R9",
+      "webgen-train-002549-R7",
+      "webgen-train-002859-R2",
+      "webgen-train-006596-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Исходный объект.",
+      "channel": "Способ передачи, если задан."
+    },
+    "instructions": "Проследи идентификатор объекта до доступного получателю представления или ссылки. Для двух объектов результат должен вести к соответствующему содержимому. Публичный доступ без входа не подразумевается.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "rating.submit",
+    "criterion": "Выбранная пользователем оценка учитывается для конкретного товара, услуги или материала.",
+    "selector_text": "A customer or viewer can rate an item, service or video.",
+    "applies_when": "Есть требование выставить оценку, а не только прочесть чужие отзывы.",
+    "source_ids": [
+      "webgen-train-003621-R10",
+      "webgen-train-003982-R29",
+      "webgen-train-006596-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "target": "Оцениваемый объект.",
+      "rating": "Оценка в заданной шкале."
+    },
+    "instructions": "Проверь путь значения от выбора до результата для нужного объекта. Смена объекта должна менять привязку оценки. Не требуй среднего балла, отзыва или возможности переголосовать без основания.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "notifications.subscribe",
+    "criterion": "После подписки сообщения выбранного источника могут поступать подписавшемуся клиенту.",
+    "selector_text": "Subscribe to a topic or push notifications to receive subsequent events.",
+    "applies_when": "ТЗ предусматривает явную подписку на события или сообщения.",
+    "source_ids": [
+      "webgen-train-004592-R3",
+      "webgen-train-005551-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "subscriber": "Получатель или клиент.",
+      "source": "Канал, тема или источник."
+    },
+    "instructions": "Проверь создание подписки и использование её данных при доставке тестового события. Если каналы выбираются, различай их. Согласие браузера на показ уведомлений ещё не подтверждает подписку.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "data.import",
+    "criterion": "Данные из указанного источника становятся записями, доступными для дальнейшей работы в приложении.",
+    "selector_text": "Import records from a file or another data source for use in the application.",
+    "applies_when": "ТЗ требует импорта данных, включая автоматический импорт заданий или разметки.",
+    "source_ids": [
+      "webgen-train-001689-R7",
+      "webgen-train-001977-R1",
+      "webgen-train-002087-R8",
+      "webgen-train-004391-R13",
+      "webgen-train-005640-R3"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "source": "Источник и формат из ТЗ.",
+      "records": "Какие данные должны появиться и где."
+    },
+    "instructions": "Проследи разбор входа и передачу полей в целевую коллекцию или обработку. Две строки с разными значениями должны оставаться различимыми. Сам факт приёма файла недостаточен.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "data.compare",
+    "criterion": "Результат сравнения отражает различия между двумя выбранными версиями или структурами.",
+    "selector_text": "Compare two selected versions or schemas and display their differences.",
+    "applies_when": "ТЗ предусматривает сравнение версий, схем или состояний данных.",
+    "source_ids": [
+      "webgen-train-002522-R4",
+      "webgen-train-004895-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "pair": "Два сравниваемых объекта.",
+      "fields": "Что именно требуется сравнить."
+    },
+    "instructions": "Возьми пару с одним известным различием. Проверь, что алгоритм использует обе стороны и передаёт это различие в результат. Для равных входов он не должен придумывать изменения.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "database.backup",
+    "criterion": "Для выбранной базы создаётся доступная резервная копия её состояния.",
+    "selector_text": "Create a backup of a selected database.",
+    "applies_when": "В ТЗ явно есть резервное копирование базы.",
+    "source_ids": [
+      "webgen-train-004922-R3",
+      "webgen-train-005271-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "database": "Источник.",
+      "snapshot": "Что сохраняется в копии."
+    },
+    "instructions": "Проверь фиксацию данных на момент создания и способ найти копию. Изменения исходной базы после этого не должны подменять содержимое копии. Не требуй скачивания файла, если оно не предусмотрено.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "database.restore",
+    "criterion": "Восстановление возвращает выбранные данные к состоянию из указанной резервной копии.",
+    "selector_text": "Restore a database from a saved backup.",
+    "applies_when": "ТЗ предусматривает восстановление базы из копии.",
+    "source_ids": [
+      "webgen-train-004922-R4",
+      "webgen-train-005271-R2"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "backup": "Снимок.",
+      "scope": "Область восстановления."
+    },
+    "instructions": "Проверь путь от выбранной копии до восстановленных данных на примере записи, изменённой после создания копии. Ожидается прежнее значение. Для проверки с запуском допустим только изолированный тестовый набор.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "data.migrate",
+    "criterion": "После миграции записи из источника доступны в целевой системе с предусмотренными преобразованиями.",
+    "selector_text": "Migrate existing records or databases to a new destination.",
+    "applies_when": "ТЗ прямо предусматривает миграцию существующих данных.",
+    "source_ids": [
+      "webgen-train-003678-R1",
+      "webgen-train-005271-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "origin": "Источник.",
+      "destination": "Цель и заданные правила переноса."
+    },
+    "instructions": "Проследи выбор источника, чтение, преобразования и запись по назначению. Сопоставь контрольные значения в источнике и цели. Не предполагай удаление оригиналов. Запуск возможен только на тестовой копии.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "database.query",
+    "criterion": "Запрос исполняется на выбранных данных и возвращает результат по заданному условию.",
+    "selector_text": "Execute user queries against a database and return the corresponding result.",
+    "applies_when": "В ТЗ есть инструмент выполнения запросов к БД. Обычный поиск по сайту исключается.",
+    "source_ids": [
+      "webgen-train-001983-R3",
+      "webgen-train-004943-R2",
+      "webgen-train-005051-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "dataset": "Целевые данные.",
+      "query": "Вид запроса и условие."
+    },
+    "instructions": "Проверь, что запрос поступает в механизм исполнения и результаты читаются из нужной базы. Для двух разных условий на известных тестовых данных должны получаться ожидаемые выборки. SQL требуй только при явном указании.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "database.connect",
+    "criterion": "Указанное подключение используется для обращения к выбранной базе данных.",
+    "selector_text": "Connect to a database selected or configured by a user or developer.",
+    "applies_when": "ТЗ называет подключение к БД самостоятельной функцией продукта или платформы.",
+    "source_ids": [
+      "webgen-train-001870-R2",
+      "webgen-train-002019-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "target": "Целевая база.",
+      "evidence": "Предусмотренная операция с ней."
+    },
+    "instructions": "Проследи параметры выбранного подключения до операции с данной базой. Подтверждением служат данные или метаданные именно этой базы. Не требуй формы подключения, если предусмотрен программный интерфейс.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "webgen-train-002019-R8": "Подключение к базам указано в полном ТЗ (query). В source ошибочно процитировано требование к цветам."
+    }
+  },
+  {
+    "id": "form.from_config",
+    "criterion": "Структура создаваемой формы соответствует переданному описанию полей.",
+    "selector_text": "Generate a form from configuration data such as JSON or XML.",
+    "applies_when": "ТЗ требует построения формы из описания, схемы или конфигурации.",
+    "source_ids": [
+      "webgen-train-000098-R1",
+      "webgen-train-000098-R5",
+      "webgen-train-001483-R2"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "config": "Источник и формат описания.",
+      "fields": "Свойства полей, названные в ТЗ."
+    },
+    "instructions": "Проверь, как описание превращается в элементы формы. При замене или добавлении поля в конфигурации соответствующим образом меняется результат. Статическая форма при любом входе условию не удовлетворяет.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "form.control_types",
+    "criterion": "Каждый предусмотренный тип поля позволяет вводить или выбирать значение соответствующим способом.",
+    "selector_text": "Support specified input controls such as text, dropdown, date or checkbox fields.",
+    "applies_when": "В ТЗ перечислены типы элементов формы или конструктора.",
+    "source_ids": [
+      "webgen-train-000098-R2",
+      "webgen-train-000098-R3",
+      "webgen-train-000098-R4",
+      "webgen-train-000955-R10",
+      "webgen-train-000955-R11",
+      "webgen-train-000955-R12",
+      "webgen-train-000991-R6",
+      "webgen-train-000991-R7",
+      "webgen-train-000991-R8",
+      "webgen-train-001463-R6",
+      "webgen-train-001463-R7",
+      "webgen-train-001463-R8",
+      "webgen-train-001483-R3",
+      "webgen-train-001483-R4",
+      "webgen-train-001483-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "controls": "Типы из ТЗ.",
+      "values": "Ожидаемое представление значений."
+    },
+    "instructions": "Для каждого названного типа сопоставь управляющий элемент и его значение в состоянии формы. Различай текст, выбор варианта и логическое значение. Не требуй отправки, если ТЗ ограничивается конструктором.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "form.value_constraint",
+    "criterion": "Результат проверки поля различает допустимые и недопустимые значения по заданному ограничению.",
+    "selector_text": "Validate input against declared constraints such as length, character set, phone format or allowed choices.",
+    "applies_when": "Задано ограничение сверх обязательности поля и проверки email, для которых есть свои карточки.",
+    "source_ids": [
+      "webgen-train-005370-R3",
+      "webgen-train-005370-R4",
+      "webgen-train-005370-R5",
+      "webgen-train-005450-R3",
+      "webgen-train-005450-R6",
+      "webgen-train-005450-R7",
+      "webgen-train-005450-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "field": "Поле.",
+      "rule": "Проверяемое правило из ТЗ."
+    },
+    "instructions": "Сопоставь допустимый и недопустимый примеры. Для границы сравни само граничное значение и ближайшее за пределом. Если порог или формат неизвестны, не подставляй собственные числа.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "recommendation.match",
+    "criterion": "Предложенные варианты отбираются по указанным признакам пользователя, запроса или исходного объекта.",
+    "selector_text": "Recommend or match items based on the user's preferences, profile or supplied content.",
+    "applies_when": "ТЗ требует персонального подбора, рекомендаций или поиска похожего по содержанию.",
+    "source_ids": [
+      "webgen-train-001977-R7",
+      "webgen-train-003918-R5",
+      "webgen-train-006333-R1",
+      "webgen-train-006607-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "signals": "Признаки подбора.",
+      "items": "Тип рекомендуемых вариантов."
+    },
+    "instructions": "Проследи влияние указанных признаков на отбор или ранжирование. Возьми два различимых профиля и набор с подходящими вариантами для каждого. Не требуй определённой модели, строгого порядка или полного непересечения списков.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "geo.nearby",
+    "criterion": "Выдача ближайших объектов зависит от положения относительно заданной точки.",
+    "selector_text": "Find nearby stores, charging stations or pick-up locations relative to a reference point.",
+    "applies_when": "ТЗ требует найти объекты рядом, ближайший объект или объекты в радиусе.",
+    "source_ids": [
+      "webgen-train-001714-R4",
+      "webgen-train-002681-R3",
+      "webgen-train-004288-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "origin": "Точка отсчёта.",
+      "proximity": "Условие близости."
+    },
+    "instructions": "Для двух точек и объектов с различным расстоянием проверь расчёт близости и его влияние на выдачу. Учитывай радиус или сортировку только когда это следует из ТЗ. Не навязывай GPS.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "webgen-train-001714-R4": "Выбор радиуса применим вместе с фильтрацией из R5. Карточка проверяет вычисление близости, а не только поле радиуса."
+    }
+  },
+  {
+    "id": "geo.map_data",
+    "criterion": "На карте показаны значения или объекты в соответствующих им географических точках либо областях.",
+    "selector_text": "Plot data on a map using geographic points or regions.",
+    "applies_when": "ТЗ требует показать на карте географически привязанные данные.",
+    "source_ids": [
+      "webgen-train-000835-R6",
+      "webgen-train-005893-R1",
+      "webgen-train-005968-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "location": "Координаты или область.",
+      "data": "Что следует отобразить."
+    },
+    "instructions": "Проверь соответствие двух различимых объектов и их значений точкам либо областям карты. Пустая подложка и список рядом с картой не доказывают связь. Не требуй обновления в реальном времени без основания.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "locale.display",
+    "criterion": "Содержимое указанной части приложения доступно на требуемых языках.",
+    "selector_text": "Display site or product content in multiple languages.",
+    "applies_when": "Предусмотрены несколько языков интерфейса или содержимого.",
+    "source_ids": [
+      "webgen-train-000355-R9",
+      "webgen-train-002681-R5",
+      "webgen-train-002795-R1",
+      "webgen-train-004090-R1",
+      "webgen-train-004090-R4",
+      "webgen-train-004764-R1",
+      "webgen-train-004764-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "scope": "Что локализуется.",
+      "languages": "Языки, если перечислены."
+    },
+    "instructions": "Проследи выбор языка до видимых текстов одного и того же раздела. Сопоставь его на двух предусмотренных языках. Ручное переключение и автоматический перевод требуй только по ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "media.play",
+    "criterion": "Запуск приводит к воспроизведению выбранного аудио или видео.",
+    "selector_text": "Play the selected audio track, recorded lesson, movie or video.",
+    "applies_when": "Нужно проигрывать запись, а не только перечислять её в каталоге.",
+    "source_ids": [
+      "webgen-train-000326-R1",
+      "webgen-train-000798-R6",
+      "webgen-train-000803-R6",
+      "webgen-train-000820-R1",
+      "webgen-train-001007-R4",
+      "webgen-train-001594-R4",
+      "webgen-train-002636-R6",
+      "webgen-train-006148-R5",
+      "webgen-train-006231-R2",
+      "webgen-train-006581-R3",
+      "webgen-train-006581-R4",
+      "webgen-train-006592-R7",
+      "webgen-train-006622-R3",
+      "webgen-train-006622-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Материал.",
+      "media_type": "Тип записи."
+    },
+    "instructions": "Проследи выбор материала до источника данных плеера и запуска воспроизведения. Постер или смена значка не подтверждают проигрывание. Для проверки фактического звука или видео нужны данные запуска.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "media.pause",
+    "criterion": "Приостановка прекращает проигрывание, сохраняя текущую позицию записи.",
+    "selector_text": "Pause playback of an audio or video track without resetting its position.",
+    "applies_when": "Пауза явно названа в ТЗ.",
+    "source_ids": [
+      "webgen-train-000326-R2",
+      "webgen-train-000820-R2",
+      "webgen-train-006581-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "track": "Воспроизводимая запись."
+    },
+    "instructions": "Проверь связь команды с активным плеером и отсутствие сброса позиции. При наличии записи запуска сравни позицию до и после паузы. Не добавляй восстановление после закрытия приложения.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "media.switch_item",
+    "criterion": "Пользователь может переключить источник воспроизведения на другой материал в соответствии с командой.",
+    "selector_text": "Switch the playing track or video, including previous and next commands where specified.",
+    "applies_when": "ТЗ предусматривает смену воспроизводимого материала.",
+    "source_ids": [
+      "webgen-train-000820-R3",
+      "webgen-train-000820-R4",
+      "webgen-train-006581-R9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "direction": "Команда переключения из ТЗ.",
+      "items": "Элементы списка."
+    },
+    "instructions": "Сопоставь текущий элемент, команду и источник плеера после переключения. Смена заголовка при прежнем источнике не удовлетворяет критерию. Поведение на концах списка не выдумывай.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "media.live_stream",
+    "criterion": "Пользователь может открыть и смотреть текущую прямую трансляцию.",
+    "selector_text": "Watch a live stream or broadcast rather than a recording.",
+    "applies_when": "ТЗ требует просмотра прямого эфира.",
+    "source_ids": [
+      "webgen-train-003119-R12",
+      "webgen-train-006148-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "stream": "Заявленный эфир."
+    },
+    "instructions": "Проверь получение потока выбранного эфира и его передачу плееру. Список эфиров или заранее записанный ролик сами по себе не доказывают прямую трансляцию. Учитывай, доступен ли активный эфир для наблюдения.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "audio.merge",
+    "criterion": "Несколько входных аудиофрагментов объединяются в один результат с содержимым каждого из них.",
+    "selector_text": "Merge multiple audio files or audiobook segments into one result.",
+    "applies_when": "ТЗ предусматривает объединение аудиофайлов или аудиокниг.",
+    "source_ids": [
+      "webgen-train-000787-R2",
+      "webgen-train-006536-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "inputs": "Исходные фрагменты.",
+      "output": "Объединённый результат."
+    },
+    "instructions": "Проследи два различимых входа до одного результата. Должно использоваться содержимое обоих фрагментов. Список файлов, переименование или возврат первого не выполняют требование. Порядок бери из ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "input.voice_command",
+    "criterion": "Поддерживаемая голосовая команда запускает соответствующее действие системы.",
+    "selector_text": "Use voice commands to control application functions.",
+    "applies_when": "Пользователь управляет приложением голосом.",
+    "source_ids": [
+      "webgen-train-005592-R10",
+      "webgen-train-005592-R11",
+      "webgen-train-006622-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "command": "Поддерживаемая команда.",
+      "effect": "Управляемая функция."
+    },
+    "instructions": "Проследи голосовой ввод до распознанной команды и соответствующего действия. Одна расшифровка речи не выполняет управление. Не назначай конкретные фразы или отдельный сервис распознавания без ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "input.qr_read",
+    "criterion": "Приложение извлекает значение из предъявленного QR-кода для требуемой операции.",
+    "selector_text": "Read a QR code and use the decoded value in the intended workflow.",
+    "applies_when": "ТЗ требует считывать или распознавать QR-коды.",
+    "source_ids": [
+      "webgen-train-001689-R8",
+      "webgen-train-003587-R5",
+      "webgen-train-003587-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "payload": "Содержимое кода.",
+      "use": "Назначение, если указано."
+    },
+    "instructions": "Проверь путь разных кодов от источника до декодирования и предусмотренного обработчика. Отображение QR-кода и показ камеры не доказывают распознавание. Не требуй камеру, если разрешён файл.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "promotion.apply_coupon",
+    "criterion": "Применённый купон даёт предусмотренную льготу в текущей операции.",
+    "selector_text": "Use or apply a coupon to the current transaction.",
+    "applies_when": "ТЗ предусматривает применение купона, а не только его получение или показ.",
+    "source_ids": [
+      "webgen-train-003080-R10",
+      "webgen-train-003286-R16",
+      "webgen-train-003341-R11"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "coupon": "Условие и эффект купона.",
+      "target": "Операция, к которой применяют купон."
+    },
+    "instructions": "Сравни расчёт или состав результата с применимым купоном и без него. Проследи выбранный купон до фактической льготы. Не назначай вид или размер скидки без основания.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "loyalty.redeem_points",
+    "criterion": "При обмене баллов пользователь расходует их и получает предусмотренную выгоду.",
+    "selector_text": "Redeem loyalty points for a benefit or reward.",
+    "applies_when": "Есть требование обмена или расходования баллов.",
+    "source_ids": [
+      "webgen-train-003286-R15",
+      "webgen-train-003341-R10",
+      "webgen-train-004145-R9",
+      "webgen-train-004174-R8"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "points": "Баллы пользователя.",
+      "benefit": "На что их обменивают."
+    },
+    "instructions": "Проверь связь между списанием баллов и выдачей результата одному пользователю в одной успешной операции. Отдельное отображение счёта недостаточно. Не выдумывай курс обмена.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "balance.top_up",
+    "criterion": "Успешное пополнение зачисляется на выбранный счёт по предусмотренным правилам.",
+    "selector_text": "Recharge an account, phone or virtual currency balance.",
+    "applies_when": "ТЗ явно требует пополнения баланса.",
+    "source_ids": [
+      "webgen-train-000327-R8",
+      "webgen-train-000798-R8",
+      "webgen-train-001594-R1",
+      "webgen-train-001594-R6",
+      "webgen-train-003587-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "account": "Счёт или идентификатор услуги.",
+      "amount": "Зачисляемая сумма или единицы."
+    },
+    "instructions": "На тестовых данных проследи связь между успешной операцией и зачислением тому же получателю. Для внешнего сервиса проверь переданные параметры и подтверждение. Реальные платежи не выполняй.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "funds.transfer",
+    "criterion": "Перевод выполняется для указанного получателя и суммы.",
+    "selector_text": "Transfer funds to a selected recipient.",
+    "applies_when": "ТЗ предусматривает перевод средств, а не только оплату покупки.",
+    "source_ids": [
+      "webgen-train-003259-R1",
+      "webgen-train-003881-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "recipient": "Получатель.",
+      "amount": "Сумма и единица расчёта."
+    },
+    "instructions": "На тестовых данных проследи получателя и сумму до записи или подтверждения операции. Сопоставь их с исходным выбором. Не требуй внутреннего счёта у внешнего адресата и не проводи реальный перевод.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "payment.reconcile",
+    "criterion": "Система сопоставляет записи расчётов и позволяет отличить совпадение от расхождения.",
+    "selector_text": "Reconcile payments, settlement records or accounts and surface discrepancies.",
+    "applies_when": "В ТЗ явно указана сверка платежей или расчётов.",
+    "source_ids": [
+      "webgen-train-002983-R10",
+      "webgen-train-003370-R2",
+      "webgen-train-003592-R1"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "sources": "Какие записи сопоставляются.",
+      "key": "Признак соответствия, если задан."
+    },
+    "instructions": "Проверь на тестовых примерах совпадающую пару и пару с различием по проверяемому признаку. Установи, по каким данным определяется результат. Не требуй автоматического исправления расхождений.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "course.select",
+    "criterion": "После выбора курса следующий предусмотренный шаг относится именно к этому курсу.",
+    "selector_text": "Select a particular course to continue learning or registration.",
+    "applies_when": "ТЗ явно выделяет выбор курса в пользовательском сценарии.",
+    "source_ids": [
+      "webgen-train-000300-R4",
+      "webgen-train-006246-R3",
+      "webgen-train-006253-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "course": "Выбранный курс.",
+      "step": "Следующее действие, если задано."
+    },
+    "instructions": "Проследи идентификатор одного из двух разных курсов до состояния выбора или следующего шага. Не требуй записи либо оплаты, когда ТЗ ограничено выбором.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "assignment.grade",
+    "criterion": "Преподаватель может выставить оценку конкретной работе конкретного учащегося.",
+    "selector_text": "A teacher can grade a submitted assignment for a specific learner.",
+    "applies_when": "ТЗ требует оценивания преподавателем ученической работы.",
+    "source_ids": [
+      "webgen-train-000300-R10",
+      "webgen-train-006239-R13"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "submission": "Работа и автор.",
+      "grade": "Предусмотренная оценка."
+    },
+    "instructions": "Проверь две работы разных учеников. Оценка должна быть связана с выбранной сдачей и не подменять результат другой. Просмотр учеником и шкалу требуй лишь при явном основании.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "exam.attempt",
+    "criterion": "Учащийся может выполнить задания экзамена и завершить свою попытку с выбранными ответами.",
+    "selector_text": "A student takes an online exam and submits their own answers.",
+    "applies_when": "В ТЗ требуется пройти экзамен или тест.",
+    "source_ids": [
+      "webgen-train-006217-R9",
+      "webgen-train-006379-R4",
+      "webgen-train-006379-R5"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "exam": "Экзамен и среда, если указана.",
+      "attempt": "Ответы в попытке учащегося."
+    },
+    "instructions": "Проследи ответы на различимые вопросы до завершения одной попытки. Статический список вопросов или готовая оценка не подтверждают прохождение. Автоматическое выставление баллов отдельно.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "game.start_session",
+    "criterion": "Запуск игры создаёт активную партию, в которой можно совершить игровое действие.",
+    "selector_text": "Start a playable game session or round.",
+    "applies_when": "ТЗ предусматривает запуск игры или раунда.",
+    "source_ids": [
+      "webgen-train-000895-R8",
+      "webgen-train-001514-R1",
+      "webgen-train-001535-R2"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "session": "Партия.",
+      "action": "Допустимое первое действие."
+    },
+    "instructions": "Проверь переход из начального состояния в партию и обработку первого предусмотренного действия. Смена экрана без игровой логики недостаточна. Не требуй графического поля для игры в чате.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "game.score_event",
+    "criterion": "Игровое событие меняет счёт игрока в текущей партии по заданному правилу.",
+    "selector_text": "Award points for events in the active game according to its scoring rule.",
+    "applies_when": "В ТЗ игрок получает очки за игровой процесс.",
+    "source_ids": [
+      "webgen-train-000895-R5",
+      "webgen-train-001514-R6"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "event": "Игровое событие.",
+      "rule": "Условие начисления из ТЗ."
+    },
+    "instructions": "Проследи связь допустимого события со счётом активной партии. Сравни с ходом без такого события. Таймер и число очков требуй только по условию задания.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "http.handle_request",
+    "criterion": "Предусмотренный обработчик принимает HTTP-запрос и формирует соответствующий результат.",
+    "selector_text": "The product provides explicit HTTP request processing and response generation functionality.",
+    "applies_when": "Обработка HTTP-запросов и возврат ответов названы функцией создаваемого продукта. Само наличие сайта недостаточно.",
+    "source_ids": [
+      "webgen-train-000734-R1",
+      "webgen-train-000734-R2",
+      "webgen-train-004462-R1",
+      "webgen-train-004462-R2",
+      "webgen-train-004462-R3"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "request": "Заявленный тип запроса.",
+      "response": "Ожидаемое поведение обработчика."
+    },
+    "instructions": "Проследи от входного запроса до предусмотренной операции и её ответа. Статический макет консоли не подтверждает обработку. Не добавляй протоколы, форматы или методы сверх ТЗ.",
+    "checker_status": "not_applicable"
+  },
+  {
+    "id": "http.configure_route",
+    "criterion": "Заданный в конфигурации маршрут направляет запрос в соответствующий обработчик.",
+    "selector_text": "Configure HTTP routing so declared paths dispatch to the intended handlers.",
+    "applies_when": "Продукт позволяет задавать маршруты запросов через конфигурацию, код или аннотации.",
+    "source_ids": [
+      "webgen-train-000485-R6",
+      "webgen-train-005193-R4"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "route": "Декларация маршрута.",
+      "handler": "Назначенный обработчик."
+    },
+    "instructions": "Проверь применение настроек при регистрации маршрутов на примере двух различимых путей. Метод и параметры учитывай, если их настройка задана. Не навязывай графический редактор.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "webgen-train-000485-R6": "Настройка маршрутов указана в полном ТЗ (query). В source ошибочно процитировано требование к цветам."
+    }
+  },
+  {
+    "id": "content.unpublish",
+    "criterion": "После снятия с публикации материал перестаёт быть доступным публично.",
+    "selector_text": "Unpublish a previously public item or withdraw a published dataset.",
+    "applies_when": "Предусмотрено снятие ранее опубликованного материала с публикации.",
+    "source_ids": [
+      "dalpiaz-g14-L10",
+      "dalpiaz-g27-L90"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Публикация.",
+      "audience": "Публичная аудитория."
+    },
+    "instructions": "Проверь видимость того же объекта до и после снятия с публикации в публичном списке и по прямой ссылке, если она предусмотрена. Не требуй удаления исходника.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g14-L10": "F. Dalpiaz, Requirements Data Sets (2018), g14-datahub.txt, строка 10. https://zenodo.org/records/13880060/files/g14-datahub.txt",
+      "dalpiaz-g27-L90": "F. Dalpiaz, Requirements Data Sets (2018), g27-culrepo.txt, строка 90. https://zenodo.org/records/13880060/files/g27-culrepo.txt"
+    }
+  },
+  {
+    "id": "content.prepublication_review",
+    "criterion": "Материал появляется в публичном разделе только после одобрения.",
+    "selector_text": "Require review and approval before making a submission publicly visible.",
+    "applies_when": "По ТЗ публикация проходит предварительную модерацию.",
+    "source_ids": [
+      "dalpiaz-g10-L44",
+      "dalpiaz-g24-L35"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "submission": "Поданный материал.",
+      "decision": "Необходимое решение."
+    },
+    "instructions": "Сопоставь публичную выдачу до принятия решения и после одобрения. Доступ модератора к черновику не означает публикации. Проверь, что решение относится к нужному материалу.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g10-L44": "F. Dalpiaz, Requirements Data Sets (2018), g10-scrumalliance.txt, строка 44. https://zenodo.org/records/13880060/files/g10-scrumalliance.txt",
+      "dalpiaz-g24-L35": "F. Dalpiaz, Requirements Data Sets (2018), g24-unibath.txt, строка 35. https://zenodo.org/records/13880060/files/g24-unibath.txt"
+    }
+  },
+  {
+    "id": "content.embargo",
+    "criterion": "До конца установленного срока доступ закрыт, затем действуют заданные права.",
+    "selector_text": "Apply an embargo to an item and release it under its access policy when the embargo ends.",
+    "applies_when": "В ТЗ есть отсроченное раскрытие материала или срок запрета доступа.",
+    "source_ids": [
+      "dalpiaz-g16-L16",
+      "dalpiaz-g27-L57"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "deadline": "Граница срока по ТЗ.",
+      "audience": "Получатели доступа после истечения срока."
+    },
+    "instructions": "Сравни доступ одной и той же роли до и после границы срока. Не предполагается, что после неё материал станет общедоступным. Учитывай оставшиеся ограничения.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g16-L16": "F. Dalpiaz, Requirements Data Sets (2018), g16-mis.txt, строка 16. https://zenodo.org/records/13880060/files/g16-mis.txt",
+      "dalpiaz-g27-L57": "F. Dalpiaz, Requirements Data Sets (2018), g27-culrepo.txt, строка 57. https://zenodo.org/records/13880060/files/g27-culrepo.txt"
+    }
+  },
+  {
+    "id": "content.embed",
+    "criterion": "Внешняя страница показывает выбранный материал или виджет в своём содержимом.",
+    "selector_text": "Embed a preview or an interactive widget on a separate host page.",
+    "applies_when": "Указана возможность встроить содержимое в другую страницу или на другой сайт.",
+    "source_ids": [
+      "dalpiaz-g08-L51",
+      "dalpiaz-g08-L59",
+      "pretix-widget"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Встраиваемый объект.",
+      "host": "Страница размещения."
+    },
+    "instructions": "Проследи привязку к выбранному объекту и его отображение внутри принимающей страницы. Отдельная ссылка с переходом на сайт не подтверждает встраивание. Не навязывай iframe.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g08-L51": "F. Dalpiaz, Requirements Data Sets (2018), g08-frictionless.txt, строка 51. https://zenodo.org/records/13880060/files/g08-frictionless.txt",
+      "dalpiaz-g08-L59": "F. Dalpiaz, Requirements Data Sets (2018), g08-frictionless.txt, строка 59. https://zenodo.org/records/13880060/files/g08-frictionless.txt",
+      "pretix-widget": "pretix. Встраивание магазина билетов в сайт организатора. https://pretix.eu/about/en/features/shop/"
+    }
+  },
+  {
+    "id": "content.permalink",
+    "criterion": "Постоянная ссылка повторно открывает тот же материал без привязки к исходной сессии.",
+    "selector_text": "Provide a persistent public or permission-aware URL to a published item.",
+    "applies_when": "Для объекта явно требуется постоянная ссылка или устойчивый URL.",
+    "source_ids": [
+      "dalpiaz-g24-L28",
+      "dalpiaz-g27-L24"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "object": "Идентифицируемый объект.",
+      "scope": "Допустимая аудитория ссылки."
+    },
+    "instructions": "Сопоставь ссылку с конкретным объектом. Проверь разрешение URL при повторном открытии с допустимыми правами без зависимости от старой вкладки и временного состояния списка.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g24-L28": "F. Dalpiaz, Requirements Data Sets (2018), g24-unibath.txt, строка 28. https://zenodo.org/records/13880060/files/g24-unibath.txt",
+      "dalpiaz-g27-L24": "F. Dalpiaz, Requirements Data Sets (2018), g27-culrepo.txt, строка 24. https://zenodo.org/records/13880060/files/g27-culrepo.txt"
+    }
+  },
+  {
+    "id": "rights.assign_license",
+    "criterion": "Для конкретного объекта сохраняется выбранная лицензия или формулировка прав.",
+    "selector_text": "Assign a license or rights statement to a file or dataset.",
+    "applies_when": "ТЗ позволяет назначать условия использования отдельным материалам.",
+    "source_ids": [
+      "dalpiaz-g24-L7",
+      "dalpiaz-g26-L1",
+      "dalpiaz-g16-L22"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Файл или набор данных.",
+      "license": "Обозначение лицензии или прав."
+    },
+    "instructions": "Назначь различным объектам разные условия и сверь их при повторном чтении метаданных. Общая страница условий не подтверждает привязки к материалу. Не оценивай юридическую действительность.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g24-L7": "F. Dalpiaz, Requirements Data Sets (2018), g24-unibath.txt, строка 7. https://zenodo.org/records/13880060/files/g24-unibath.txt",
+      "dalpiaz-g26-L1": "F. Dalpiaz, Requirements Data Sets (2018), g26-racdam.txt, строка 1. https://zenodo.org/records/13880060/files/g26-racdam.txt",
+      "dalpiaz-g16-L22": "F. Dalpiaz, Requirements Data Sets (2018), g16-mis.txt, строка 22. https://zenodo.org/records/13880060/files/g16-mis.txt"
+    }
+  },
+  {
+    "id": "version.retain_previous",
+    "criterion": "После выпуска новой версии доступны и она, и содержимое предыдущей версии.",
+    "selector_text": "Retain accessible earlier versions after publishing a new revision.",
+    "applies_when": "Предусмотрено получение нескольких версий одного объекта.",
+    "source_ids": [
+      "dalpiaz-g14-L43",
+      "dalpiaz-g27-L64"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "object": "Версионируемый объект.",
+      "revisions": "Две различимые версии."
+    },
+    "instructions": "Сопоставь содержимое исходной и обновлённой версии после сохранения обеих. Список дат, указывающих на одну и ту же последнюю копию, не подтверждает сохранение версий.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g14-L43": "F. Dalpiaz, Requirements Data Sets (2018), g14-datahub.txt, строка 43. https://zenodo.org/records/13880060/files/g14-datahub.txt",
+      "dalpiaz-g27-L64": "F. Dalpiaz, Requirements Data Sets (2018), g27-culrepo.txt, строка 64. https://zenodo.org/records/13880060/files/g27-culrepo.txt"
+    }
+  },
+  {
+    "id": "version.revert",
+    "criterion": "Выбранная старая версия становится текущим содержимым объекта.",
+    "selector_text": "Revert an individual item to a selected earlier revision.",
+    "applies_when": "ТЗ позволяет откатить отдельный объект к предыдущей версии.",
+    "source_ids": [
+      "dalpiaz-g16-L65",
+      "dalpiaz-g18-L30"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "object": "Версионируемый объект.",
+      "revision": "Выбранная ревизия."
+    },
+    "instructions": "Выбери старую ревизию с отличимым значением и проверь содержимое при обычном открытии объекта после отката. Просмотр старой версии без изменения текущей недостаточен. Судьбу остальных версий бери из ТЗ.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g16-L65": "F. Dalpiaz, Requirements Data Sets (2018), g16-mis.txt, строка 65. https://zenodo.org/records/13880060/files/g16-mis.txt",
+      "dalpiaz-g18-L30": "F. Dalpiaz, Requirements Data Sets (2018), g18-neurohub.txt, строка 30. https://zenodo.org/records/13880060/files/g18-neurohub.txt"
+    }
+  },
+  {
+    "id": "entity.restore_deleted",
+    "criterion": "Удалённый объект можно вернуть в рабочую область с прежним содержимым.",
+    "selector_text": "Recover a deleted file or record from a recycle bin or a soft-deleted state.",
+    "applies_when": "Указано восстановление ранее удалённой записи или файла.",
+    "source_ids": [
+      "dalpiaz-g14-L19",
+      "dalpiaz-g18-L29"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Удалённый объект.",
+      "destination": "Область, где он должен снова появиться."
+    },
+    "instructions": "Проверь на двух различимых удалённых объектах, что восстановился выбранный и его можно открыть с прежними данными. Исчезновение из корзины без возврата объекта недостаточно.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g14-L19": "F. Dalpiaz, Requirements Data Sets (2018), g14-datahub.txt, строка 19. https://zenodo.org/records/13880060/files/g14-datahub.txt",
+      "dalpiaz-g18-L29": "F. Dalpiaz, Requirements Data Sets (2018), g18-neurohub.txt, строка 29. https://zenodo.org/records/13880060/files/g18-neurohub.txt"
+    }
+  },
+  {
+    "id": "entity.archive",
+    "criterion": "Архивирование убирает объект из активного набора, сохраняя саму запись.",
+    "selector_text": "Archive an item while retaining its underlying record outside active listings.",
+    "applies_when": "Требуется перевод в архив с сохранением данных.",
+    "source_ids": [
+      "sylius-83b082d-archiving_promotions-L14-23",
+      "sylius-83b082d-archiving_shipping_methods-L13-23"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Архивируемая запись.",
+      "active": "Активная выборка."
+    },
+    "instructions": "Проверь исчезновение выбранной записи из текущего списка и сохранение данных в архиве или реестре. Отдельную страницу архива и возврат из архива требуй только по ТЗ.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "sylius-83b082d-archiving_promotions-L14-23": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/admin/promotion/managing_promotions/archiving_promotions.feature#L14-L23",
+      "sylius-83b082d-archiving_shipping_methods-L13-23": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/admin/shipping/managing_shipping_methods/archiving_shipping_methods.feature#L13-L23"
+    }
+  },
+  {
+    "id": "entity.duplicate",
+    "criterion": "Создание копии даёт второй самостоятельный объект, сохраняя оригинал.",
+    "selector_text": "Duplicate a course, event, folder or other item while preserving its original.",
+    "applies_when": "Пользователь может скопировать или дублировать существующий объект.",
+    "source_ids": [
+      "dalpiaz-g10-L30",
+      "gwt-v2-i646-L12-17",
+      "gwt-v2-i643-L12-24"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "original": "Исходная запись.",
+      "fields": "Состав копируемых данных из ТЗ."
+    },
+    "instructions": "Проверь наличие оригинала и копии с разными идентификаторами, затем сравни переносимые поля. Ссылка на тот же изменяемый объект не заменяет самостоятельную копию.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g10-L30": "F. Dalpiaz, Requirements Data Sets (2018), g10-scrumalliance.txt, строка 30. https://zenodo.org/records/13880060/files/g10-scrumalliance.txt",
+      "gwt-v2-i646-L12-17": "GivenWhenThen v2, GivenWhenThen.json[646].feature_content (индекс с нуля), строки 12–17. owncloud/ios-scenario-testing · src/test/resources/io/cucumber/duplicate.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i643-L12-24": "GivenWhenThen v2, GivenWhenThen.json[643].feature_content (индекс с нуля), строки 12–24. owncloud/ios-scenario-testing · src/test/resources/io/cucumber/copy.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "entity.move",
+    "criterion": "После переноса объект доступен в новом месте и больше не находится в прежнем.",
+    "selector_text": "Move a file, folder or item from one container into another.",
+    "applies_when": "Прямо требуется перенос между папками или коллекциями.",
+    "source_ids": [
+      "dalpiaz-g16-L33",
+      "dalpiaz-g18-L68",
+      "gwt-v2-i647-L12-19"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Переносимый объект.",
+      "containers": "Исходное и целевое место."
+    },
+    "instructions": "Сопоставь содержимое обеих коллекций до и после переноса. Проверь, что доступен тот же материал и в исходном месте не осталась вторая запись. Исключи простое добавление в несколько коллекций.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g16-L33": "F. Dalpiaz, Requirements Data Sets (2018), g16-mis.txt, строка 33. https://zenodo.org/records/13880060/files/g16-mis.txt",
+      "dalpiaz-g18-L68": "F. Dalpiaz, Requirements Data Sets (2018), g18-neurohub.txt, строка 68. https://zenodo.org/records/13880060/files/g18-neurohub.txt",
+      "gwt-v2-i647-L12-19": "GivenWhenThen v2, GivenWhenThen.json[647].feature_content (индекс с нуля), строки 12–19. owncloud/ios-scenario-testing · src/test/resources/io/cucumber/move.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "entity.bulk_create",
+    "criterion": "Одна пакетная операция создаёт все переданные допустимые записи.",
+    "selector_text": "Create multiple items from a single bulk submission.",
+    "applies_when": "Предусмотрено массовое создание нескольких объектов одним действием.",
+    "source_ids": [
+      "dalpiaz-g05-L91",
+      "gwt-v2-i178-L20-34",
+      "gwt-v2-i426-L17-26"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "batch": "Различимые входные записи.",
+      "result": "Набор созданных объектов."
+    },
+    "instructions": "Проверь обработку нескольких корректных записей с разными значениями. Каждой должен соответствовать результат. Общий ответ об успехе не исключает обработку одной строки. Не придумывай политику частичных ошибок.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g05-L91": "F. Dalpiaz, Requirements Data Sets (2018), g05-openspending.txt, строка 91. https://zenodo.org/records/13880060/files/g05-openspending.txt",
+      "gwt-v2-i178-L20-34": "GivenWhenThen v2, GivenWhenThen.json[178].feature_content (индекс с нуля), строки 20–34. afsarali273/GovTechAssignment · src/test/resources/features/ClerksActions.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i426-L17-26": "GivenWhenThen v2, GivenWhenThen.json[426].feature_content (индекс с нуля), строки 17–26. riteshGM/SerenityCucumberRestAssured · src/test/resources/features/bookings.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "entity.bulk_update",
+    "criterion": "Массовое изменение применяется ко всем записям в заданной области и только к ним.",
+    "selector_text": "Apply a bulk edit or approval to a selected set of records.",
+    "applies_when": "ТЗ позволяет одним действием изменить несколько объектов.",
+    "source_ids": [
+      "dalpiaz-g21-L57",
+      "dalpiaz-g23-L18"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "scope": "Выбранные записи или условие отбора.",
+      "change": "Изменяемое значение или статус."
+    },
+    "instructions": "Сравни две целевые записи и одну контрольную вне выборки. Измениться должны обе целевые записи, контрольная остаётся прежней. Учитывай границы выделения из ТЗ.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g21-L57": "F. Dalpiaz, Requirements Data Sets (2018), g21-badcamp.txt, строка 57. https://zenodo.org/records/13880060/files/g21-badcamp.txt",
+      "dalpiaz-g23-L18": "F. Dalpiaz, Requirements Data Sets (2018), g23-archivesspace.txt, строка 18. https://zenodo.org/records/13880060/files/g23-archivesspace.txt"
+    }
+  },
+  {
+    "id": "collection.select_all",
+    "criterion": "Команда общего выбора выделяет или снимает выделение у всех объектов заданной области.",
+    "selector_text": "Select or deselect all entries in the relevant set or group.",
+    "applies_when": "Есть групповой выбор, в том числе переключатель для всех элементов блока.",
+    "source_ids": [
+      "gwt-v2-i342-L15-21",
+      "gwt-v2-i696-L163-166"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "scope": "Страница, группа или вся выдача по ТЗ."
+    },
+    "instructions": "Начни с частичного выделения. Проверь состав выбранных ID после общего выбора и снятия. Не распространяй действие на другие страницы без явного основания.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i342-L15-21": "GivenWhenThen v2, GivenWhenThen.json[342].feature_content (индекс с нуля), строки 15–21. jussaragranja/SeleniumEasyTest2 · src/test/resources/features/inputforms/checkbox.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i696-L163-166": "GivenWhenThen v2, GivenWhenThen.json[696].feature_content (индекс с нуля), строки 163–166. DIGI-UW/openelis-qaframework · src/features/openelis/modifyOrder.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "entity.unique_key",
+    "criterion": "Повторное создание объекта с уже занятым уникальным ключом отклоняется.",
+    "selector_text": "Disallow duplicate records or registrations for a declared unique key.",
+    "applies_when": "Уникальность конкретного поля или сочетания полей предусмотрена заданием.",
+    "source_ids": [
+      "gwt-v2-i685-L17-20",
+      "gwt-v2-i1402-L15-18",
+      "gwt-v2-i1409-L3-9",
+      "gwt-v2-i1491-L3-11"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "key": "Уникальные поля.",
+      "scope": "Границы уникальности."
+    },
+    "instructions": "Проверь свободное и занятое значения в одной области. Во втором случае исходная запись сохраняется без нового дубля. Не объявляй уникальными произвольные имена или описания.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i685-L17-20": "GivenWhenThen v2, GivenWhenThen.json[685].feature_content (индекс с нуля), строки 17–20. 7ep/demo · src/bdd_test/resources/library/add_and_delete_books.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i1402-L15-18": "GivenWhenThen v2, GivenWhenThen.json[1402].feature_content (индекс с нуля), строки 15–18. GabrielleYnara/BotaniQ-Backend · src/test/resources/features/garden-related/garden_creation.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i1409-L3-9": "GivenWhenThen v2, GivenWhenThen.json[1409].feature_content (индекс с нуля), строки 3–9. GabrielleYnara/BotaniQ-Backend · src/test/resources/features/user_featuers/user_registration.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i1491-L3-11": "GivenWhenThen v2, GivenWhenThen.json[1491].feature_content (индекс с нуля), строки 3–11. erlevren/Cucumber_AutomationExercises · src/test/resources/features/US1005_AutomationExercises.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "entity.confirm_delete",
+    "criterion": "Удаление с обязательным подтверждением выполняется только после согласия пользователя.",
+    "selector_text": "Confirm a deletion before committing it and preserve the item when cancelled.",
+    "applies_when": "В ТЗ явно предусмотрено подтверждение удаления.",
+    "source_ids": [
+      "gwt-v2-i2232-L12-18",
+      "gwt-v2-i645-L12-18"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Удаляемая запись.",
+      "response": "Подтверждение либо отмена."
+    },
+    "instructions": "Проверь обе ветви одной операции. Отмена оставляет данные на месте, согласие удаляет выбранную запись. Факт отображения диалога не подтверждает, что удаление можно отменить.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i2232-L12-18": "GivenWhenThen v2, GivenWhenThen.json[2232].feature_content (индекс с нуля), строки 12–18. strongqa/howitzer_example_cucumber · features/functionality/articles/comments/destroying.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i645-L12-18": "GivenWhenThen v2, GivenWhenThen.json[645].feature_content (индекс с нуля), строки 12–18. owncloud/ios-scenario-testing · src/test/resources/io/cucumber/delete.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "entity.cascade_delete",
+    "criterion": "При удалении родительского объекта удаляются предусмотренные зависимые записи.",
+    "selector_text": "Cascade deletion of explicitly dependent records when removing their parent.",
+    "applies_when": "Задано правило удаления зависимых данных вместе с родительской записью.",
+    "source_ids": [
+      "gwt-v2-i685-L32-35",
+      "gwt-v2-i686-L32-35"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "parent": "Родительский объект.",
+      "dependent": "Связанные данные, подлежащие удалению."
+    },
+    "instructions": "Сопоставь двух родителей с разными зависимыми записями. Проверь, что удалены зависимости только нужного родителя. Если ТЗ допускает хранение истории или запрещает удаление, карточка неприменима.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i685-L32-35": "GivenWhenThen v2, GivenWhenThen.json[685].feature_content (индекс с нуля), строки 32–35. 7ep/demo · src/bdd_test/resources/library/add_and_delete_books.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i686-L32-35": "GivenWhenThen v2, GivenWhenThen.json[686].feature_content (индекс с нуля), строки 32–35. 7ep/demo · src/bdd_test/resources/library/add_and_delete_borrowers.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "entity.missing",
+    "criterion": "Запрос отсутствующего объекта даёт однозначный результат об отсутствии.",
+    "selector_text": "Report an explicit not-found outcome for an unknown resource identifier.",
+    "applies_when": "Задание требует обработки отсутствующей записи, недействительной ссылки или неизвестного ID.",
+    "source_ids": [
+      "gwt-v2-i960-L13-17",
+      "gwt-v2-i1404-L10-12"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "resource": "Вид объекта.",
+      "signal": "Предусмотренный ответ об отсутствии."
+    },
+    "instructions": "После обращения к существующему ID запроси неизвестный. Проверь явный исход об отсутствии без подстановки старой или чужой записи. Точный код ответа требуй только при заданном контракте.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i960-L13-17": "GivenWhenThen v2, GivenWhenThen.json[960].feature_content (индекс с нуля), строки 13–17. cepnif/playwright-test-automation · api-tests/src/test/resources/features/functional/store-api/get-store-order.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i1404-L10-12": "GivenWhenThen v2, GivenWhenThen.json[1404].feature_content (индекс с нуля), строки 10–12. GabrielleYnara/BotaniQ-Backend · src/test/resources/features/garden-related/garden_view.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "analytics.group_aggregate",
+    "criterion": "Показатели вычисляются отдельно для каждой выбранной группы данных.",
+    "selector_text": "Aggregate measures by selected dimensions or segments.",
+    "applies_when": "ТЗ требует группировки показателей по признаку или нескольких разрезов отчёта.",
+    "source_ids": [
+      "dalpiaz-g05-L29",
+      "dalpiaz-g24-L44"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "dimension": "Признаки группировки.",
+      "measure": "Агрегируемая величина и правило."
+    },
+    "instructions": "Для двух групп с различным составом вычисли контрольные значения по указанному правилу. Проверь принадлежность строк и итоги каждой группы. Одинаковый общий итог в каждой группе недостаточен.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g05-L29": "F. Dalpiaz, Requirements Data Sets (2018), g05-openspending.txt, строка 29. https://zenodo.org/records/13880060/files/g05-openspending.txt",
+      "dalpiaz-g24-L44": "F. Dalpiaz, Requirements Data Sets (2018), g24-unibath.txt, строка 44. https://zenodo.org/records/13880060/files/g24-unibath.txt"
+    }
+  },
+  {
+    "id": "auth.logout",
+    "criterion": "После выхода пользователь больше не действует от имени завершённой сессии.",
+    "selector_text": "Log out and end the active user session.",
+    "applies_when": "Выход из учётной записи указан в ТЗ.",
+    "source_ids": [
+      "gwt-v2-i1756-L11-17",
+      "gwt-v2-i770-L7-9",
+      "sylius-83b082d-securing_access_to_account_after_using_back_button_after_logging_out-L13-17"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "session": "Текущий пользователь и его сеанс.",
+      "view": "Раздел, требующий входа."
+    },
+    "instructions": "Проверь завершение сеанса и поведение при повторном открытии личного раздела. Переход к форме входа без изменения состояния авторизации недостаточен. Не требуй выхода на всех устройствах.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1756-L11-17": "GivenWhenThen v2, GivenWhenThen.json[1756].feature_content (индекс с нуля), строки 11–17. AshisRaj/bdd-with-cucumber-selenium · src/test/resources/features/Logout.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i770-L7-9": "GivenWhenThen v2, GivenWhenThen.json[770].feature_content (индекс с нуля), строки 7–9. 404-Room-Not-Found/r-squared-app · features/navigation.feature. https://zenodo.org/records/17573782",
+      "sylius-83b082d-securing_access_to_account_after_using_back_button_after_logging_out-L13-17": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/account/customer_account/securing_access_to_account_after_using_back_button_after_logging_out.feature#L13-L17"
+    }
+  },
+  {
+    "id": "account.verify_email",
+    "criterion": "Адрес получает статус подтверждённого после успешного прохождения проверки владельцем.",
+    "selector_text": "Confirm an account email through the specified verification step.",
+    "applies_when": "ТЗ требует подтверждения владения указанной электронной почтой.",
+    "source_ids": [
+      "gwt-v2-i207-L7-11",
+      "sylius-83b082d-verifying_email_address-L13-18",
+      "sylius-83b082d-receiving_email_after_registration-L19-24"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "address": "Проверяемый адрес.",
+      "method": "Порядок подтверждения по ТЗ."
+    },
+    "instructions": "Различай регистрацию, отправку письма и результат подтверждения. Проследи изменение статуса именно для указанного адреса. Не требуй запрета входа до проверки, если такое правило не задано.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i207-L7-11": "GivenWhenThen v2, GivenWhenThen.json[207].feature_content (индекс с нуля), строки 7–11. arvinwiyono/bdd-app · features/authentication.feature. https://zenodo.org/records/17573782",
+      "sylius-83b082d-verifying_email_address-L13-18": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/account/verification/verifying_email_address.feature#L13-L18",
+      "sylius-83b082d-receiving_email_after_registration-L19-24": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/account/receiving_email_after_registration.feature#L19-L24"
+    }
+  },
+  {
+    "id": "membership.remove",
+    "criterion": "После исключения из группы участник теряет членство и возможности, зависящие от него.",
+    "selector_text": "Remove a member from a group or organization and end membership-based privileges.",
+    "applies_when": "Предусмотрено исключение участника из выбранного сообщества.",
+    "source_ids": [
+      "dalpiaz-g14-L58",
+      "dalpiaz-g16-L31"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "person": "Участник.",
+      "group": "Группа или организация."
+    },
+    "instructions": "Сверь состав конкретной группы после исключения. Если права связаны с членством, проверь прекращение именно этих прав. Удалять учётную запись или другие членства не требуется.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g14-L58": "F. Dalpiaz, Requirements Data Sets (2018), g14-datahub.txt, строка 58. https://zenodo.org/records/13880060/files/g14-datahub.txt",
+      "dalpiaz-g16-L31": "F. Dalpiaz, Requirements Data Sets (2018), g16-mis.txt, строка 31. https://zenodo.org/records/13880060/files/g16-mis.txt"
+    }
+  },
+  {
+    "id": "terms.require_acceptance",
+    "criterion": "Операция, требующая согласия с условиями, не завершается без такого согласия.",
+    "selector_text": "Require an explicit acceptance of terms before completing a submission.",
+    "applies_when": "Для конкретного действия задано обязательное согласие с условиями или лицензией.",
+    "source_ids": [
+      "dalpiaz-g16-L21",
+      "dalpiaz-g21-L9"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "operation": "Операция.",
+      "terms": "Условия для подтверждения."
+    },
+    "instructions": "Сравни одну и ту же заполненную форму с принятыми и непринятыми условиями. Убедись, что согласие связано с нужной операцией и отсутствие согласия исключает её завершение.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g16-L21": "F. Dalpiaz, Requirements Data Sets (2018), g16-mis.txt, строка 21. https://zenodo.org/records/13880060/files/g16-mis.txt",
+      "dalpiaz-g21-L9": "F. Dalpiaz, Requirements Data Sets (2018), g21-badcamp.txt, строка 9. https://zenodo.org/records/13880060/files/g21-badcamp.txt"
+    }
+  },
+  {
+    "id": "operation.prevent_replay",
+    "criterion": "Повторное подтверждение одной операции не создаёт её второй результат.",
+    "selector_text": "Prevent duplicate submission caused by refresh or repeated confirmation.",
+    "applies_when": "ТЗ требует защитить одно действие от повторной отправки или двойного выполнения.",
+    "source_ids": [
+      "dalpiaz-g02-L28",
+      "dalpiaz-g02-L34"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "operation": "Операция.",
+      "identity": "Признак повторения того же действия."
+    },
+    "instructions": "Сопоставь результат повторного нажатия и повторной отправки после обновления, если такие пути предусмотрены. Для одного действия сохраняется один эффект. Не запрещай новую самостоятельную операцию с похожими данными.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g02-L28": "F. Dalpiaz, Requirements Data Sets (2018), g02-federalspending.txt, строка 28. https://zenodo.org/records/13880060/files/g02-federalspending.txt",
+      "dalpiaz-g02-L34": "F. Dalpiaz, Requirements Data Sets (2018), g02-federalspending.txt, строка 34. https://zenodo.org/records/13880060/files/g02-federalspending.txt"
+    }
+  },
+  {
+    "id": "social.toggle_reaction",
+    "criterion": "Пользователь может поставить и снять свою реакцию у выбранного материала.",
+    "selector_text": "Add and undo a user's own reaction on a post or comment.",
+    "applies_when": "Указаны установка и отмена реакции, например отметки «Нравится».",
+    "source_ids": [
+      "gwt-v2-i2072-L11-18",
+      "gwt-v2-i2072-L20-27"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "person": "Автор реакции.",
+      "target": "Материал или комментарий."
+    },
+    "instructions": "Проверь появление связи пользователя с объектом и её исчезновение после отмены. Реакции других людей должны остаться. Счётчик учитывай только при его наличии в задании.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i2072-L11-18": "GivenWhenThen v2, GivenWhenThen.json[2072].feature_content (индекс с нуля), строки 11–18. johnsonsirv/facebook-clone · features/user_and_likes.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i2072-L20-27": "GivenWhenThen v2, GivenWhenThen.json[2072].feature_content (индекс с нуля), строки 20–27. johnsonsirv/facebook-clone · features/user_and_likes.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "search.suggestions",
+    "criterion": "При вводе текста появляются подходящие подсказки, а выбранная подсказка используется в поле или поиске.",
+    "selector_text": "Provide matching autocomplete suggestions while typing and use the selected suggestion.",
+    "applies_when": "Предусмотрены подсказки по мере ввода или автодополнение.",
+    "source_ids": [
+      "gwt-v2-i25-L20-22",
+      "gwt-v2-i116-L71-79",
+      "wai-combo"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "query": "Введённый фрагмент.",
+      "choice": "Вариант из списка."
+    },
+    "instructions": "Сравни предложения при разных фрагментах и проверь обработку выбранного значения, если предусмотрен выбор. Не подменяй подсказки обычным выводом результатов после отправки формы.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i25-L20-22": "GivenWhenThen v2, GivenWhenThen.json[25].feature_content (индекс с нуля), строки 20–22. B-IANSON/selenium-cucumber-docker-seleniumgrid · src/test/resources/com/evasoftwareautomation/features/GoogleSearch.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i116-L71-79": "GivenWhenThen v2, GivenWhenThen.json[116].feature_content (индекс с нуля), строки 71–79. NoushinB/Selenium-WebDriver-Java-Testing-Example · src/test/resources/features/webdriver_fundamental/webFormComponents.feature. https://zenodo.org/records/17573782",
+      "wai-combo": "W3C WAI APG. Редактируемое поле с подсказками. https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/"
+    }
+  },
+  {
+    "id": "search.empty_state",
+    "criterion": "Поиск без совпадений явно сообщает о пустой выдаче.",
+    "selector_text": "Display a no-results state for a search without matches.",
+    "applies_when": "Задание оговаривает поведение при пустом результате поиска.",
+    "source_ids": [
+      "gwt-v2-i854-L12-17",
+      "gwt-v2-i1944-L3-6",
+      "gwt-v2-i1749-L28-31"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "query": "Запрос без совпадений.",
+      "empty_state": "Ожидаемое обозначение отсутствия результатов."
+    },
+    "instructions": "Сначала выполни результативный поиск, затем запрос без совпадений. Проверь, что прежние результаты не выдаются за новые и пустое состояние отличается от загрузки или ошибки.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i854-L12-17": "GivenWhenThen v2, GivenWhenThen.json[854].feature_content (индекс с нуля), строки 12–17. NuriOzturk/Magento-Cucumber-Project · src/test/java/featureFiles/07_SearchFunctionality.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i1944-L3-6": "GivenWhenThen v2, GivenWhenThen.json[1944].feature_content (индекс с нуля), строки 3–6. AdnanVanni/Playwrightcucumber · features/noresults.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i1749-L28-31": "GivenWhenThen v2, GivenWhenThen.json[1749].feature_content (индекс с нуля), строки 28–31. AgileVentures/LocalSupport · features/events/search_local_events.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "search.query_context",
+    "criterion": "После поиска пользователь видит запрос, к которому относится выдача.",
+    "selector_text": "Keep the actual search phrase visible alongside the search results.",
+    "applies_when": "ТЗ требует показывать текущий запрос в поле, заголовке или навигации.",
+    "source_ids": [
+      "gwt-v2-i1749-L33-36",
+      "gwt-v2-i363-L5-12"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "query": "Фраза поиска.",
+      "location": "Где она должна остаться видимой."
+    },
+    "instructions": "Сравни две выдачи по разным фразам. Проверь, что показанная фраза соответствует действующему запросу. Не требуй сохранения после перезапуска, если это не указано.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1749-L33-36": "GivenWhenThen v2, GivenWhenThen.json[1749].feature_content (индекс с нуля), строки 33–36. AgileVentures/LocalSupport · features/events/search_local_events.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i363-L5-12": "GivenWhenThen v2, GivenWhenThen.json[363].feature_content (индекс с нуля), строки 5–12. matheus-beck/java-cucumber-selenium-wex · src/test/resources/wexsearchfunctionality/search_functionality.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "collection.pagination",
+    "criterion": "Переход между страницами открывает следующую часть той же выборки.",
+    "selector_text": "Navigate between pages of a result set and respect the specified page size.",
+    "applies_when": "ТЗ требует постраничного просмотра.",
+    "source_ids": [
+      "gwt-v2-i363-L25-29",
+      "gwt-v2-i302-L6-12"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "collection": "Набор с устойчивым порядком.",
+      "size": "Размер страницы, если он задан."
+    },
+    "instructions": "Используй больше записей, чем помещается на странице. Проверь разные фрагменты на соседних страницах при тех же условиях отбора. Не навязывай конкретный размер и нумерацию.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i363-L25-29": "GivenWhenThen v2, GivenWhenThen.json[363].feature_content (индекс с нуля), строки 25–29. matheus-beck/java-cucumber-selenium-wex · src/test/resources/wexsearchfunctionality/search_functionality.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i302-L6-12": "GivenWhenThen v2, GivenWhenThen.json[302].feature_content (индекс с нуля), строки 6–12. githubvin/CucumberWorkout · CucumberWorkout/src/test/java/features/Shiksha.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "collection.clear_filters",
+    "criterion": "Сброс применённых фильтров восстанавливает исходную выборку в указанной области.",
+    "selector_text": "Clear active filters or return to all items within the current scope.",
+    "applies_when": "Есть команда сброса фильтра либо режим показа всех значений.",
+    "source_ids": [
+      "gwt-v2-i483-L38-42",
+      "gwt-v2-i725-L9-19"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "scope": "Исходная выборка.",
+      "filters": "Сбрасываемые ограничения."
+    },
+    "instructions": "Примени ограничение, которое убирает известный объект, затем сбрось его. Проверь возврат объекта в результаты и фактическую отмену условия. Остальные независимые ограничения сохрани согласно ТЗ.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i483-L38-42": "GivenWhenThen v2, GivenWhenThen.json[483].feature_content (индекс с нуля), строки 38–42. which-test/cucumber-repo · features/which.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i725-L9-19": "GivenWhenThen v2, GivenWhenThen.json[725].feature_content (индекс с нуля), строки 9–19. paul-chiggy/demo-e2e-testing-with-playwright-cucumber · tests/bdd/features/filter-todo.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "navigation.menu_routes",
+    "criterion": "Каждый предусмотренный пункт меню открывает соответствующий раздел.",
+    "selector_text": "Navigate to the corresponding destination for each specified menu item.",
+    "applies_when": "В ТЗ задано меню с определёнными переходами.",
+    "source_ids": [
+      "gwt-v2-i160-L7-9",
+      "gwt-v2-i770-L11-21"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "menu": "Меню.",
+      "destinations": "Пункты и соответствующие разделы."
+    },
+    "instructions": "Сопоставь каждый заявленный пункт с обработчиком и содержимым целевой страницы. Проверь, что разные пункты не ведут на одну общую заглушку. Изменение URL не обязательно.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i160-L7-9": "GivenWhenThen v2, GivenWhenThen.json[160].feature_content (индекс с нуля), строки 7–9. TugbaKilic33/TechnoStudy-BDD-Automation · src/test/java/featureFiles/DropDownMenu.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i770-L11-21": "GivenWhenThen v2, GivenWhenThen.json[770].feature_content (индекс с нуля), строки 11–21. 404-Room-Not-Found/r-squared-app · features/navigation.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "navigation.new_tab",
+    "criterion": "Выбранный материал открывается в отдельной вкладке с правильным содержимым.",
+    "selector_text": "Open a specified item or form in a new browser tab.",
+    "applies_when": "Отдельная вкладка явно предусмотрена сценарием.",
+    "source_ids": [
+      "gwt-v2-i1950-L22-24",
+      "gwt-v2-i2106-L4-7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "target": "Материал или форма."
+    },
+    "instructions": "Проверь открытие отдельного контекста, сохранение исходной страницы и соответствие содержимого новому адресу. Для ссылки на объект сопоставь его идентификатор с выбором.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1950-L22-24": "GivenWhenThen v2, GivenWhenThen.json[1950].feature_content (индекс с нуля), строки 22–24. Furkan9528/Tripadvisor-Testinium · features/Ecommerce.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i2106-L4-7": "GivenWhenThen v2, GivenWhenThen.json[2106].feature_content (индекс с нуля), строки 4–7. ptech/cucumber-playwright-workshop · src/tests/features/1_TESTAUTOCUPLAY-7.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "booking.prevent_conflict",
+    "criterion": "Уже занятый неделимый ресурс нельзя одновременно выдать второму пользователю.",
+    "selector_text": "Prevent a conflicting allocation of a single unavailable resource.",
+    "applies_when": "ТЗ определяет эксклюзивное использование экземпляра или места на один период.",
+    "source_ids": [
+      "gwt-v2-i1360-L34-37",
+      "gwt-v2-i556-L40-46"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "resource": "Единственный экземпляр или место.",
+      "period": "Период недоступности, если задан."
+    },
+    "instructions": "После успешного назначения проверь вторую попытку другого пользователя на тот же занятый ресурс. Первая выдача должна сохраниться без второй. Не распространяй запрет на другие экземпляры или непересекающиеся интервалы.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1360-L34-37": "GivenWhenThen v2, GivenWhenThen.json[1360].feature_content (индекс с нуля), строки 34–37. 7ep/demo · src/bdd_test/resources/library/check_out_a_book.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i556-L40-46": "GivenWhenThen v2, GivenWhenThen.json[556].feature_content (индекс с нуля), строки 40–46. MireilleBF/cucumber-demo · src/test/resources/features/biblio/api/APITesting.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "booking.waitlist",
+    "criterion": "Заявка в лист ожидания связывает пользователя с нужным событием без подтверждённой брони.",
+    "selector_text": "Join a waiting list for a selected class, product or event without a confirmed booking.",
+    "applies_when": "В задании есть лист ожидания или очередь записи.",
+    "source_ids": [
+      "dalpiaz-g21-L8",
+      "pretix-waiting-list"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "event": "Событие или занятие.",
+      "person": "Заявитель."
+    },
+    "instructions": "Проверь, что в списке ожидания сохранена заявка нужного пользователя на нужное мероприятие. Отличай её от выданного билета. Не требуй автоматического перехода из очереди или её определённого порядка.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g21-L8": "F. Dalpiaz, Requirements Data Sets (2018), g21-badcamp.txt, строка 8. https://zenodo.org/records/13880060/files/g21-badcamp.txt",
+      "pretix-waiting-list": "pretix. Записи и создание заявки в списке ожидания. https://docs.pretix.eu/dev/api/resources/waitinglist.html"
+    }
+  },
+  {
+    "id": "booking.remaining_capacity",
+    "criterion": "Число свободных мест соответствует вместимости и количеству мест, занятых по правилам бронирования.",
+    "selector_text": "Show remaining availability for an event or session according to its capacity rules.",
+    "applies_when": "ТЗ требует показывать количество оставшихся мест.",
+    "source_ids": [
+      "dalpiaz-g21-L45",
+      "pretix-capacity"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "capacity": "Вместимость конкретного события.",
+      "consumption": "Какие записи занимают места."
+    },
+    "instructions": "Сверь число мест до и после записи с известным количеством участников. Учитывай только предусмотренные правила резервирования. Не вычитай автоматически все заявки из листа ожидания.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g21-L45": "F. Dalpiaz, Requirements Data Sets (2018), g21-badcamp.txt, строка 45. https://zenodo.org/records/13880060/files/g21-badcamp.txt",
+      "pretix-capacity": "pretix. Расчёт доступной квоты и срок удержания мест. https://docs.pretix.eu/dev/development/concepts.html"
+    }
+  },
+  {
+    "id": "booking.per_user_limit",
+    "criterion": "Количество записей одного пользователя в заданной области не превышает допустимый предел.",
+    "selector_text": "Enforce a per-person booking or borrowing limit within a stated scope.",
+    "applies_when": "В задании прямо ограничено число регистраций или выдач для одного пользователя.",
+    "source_ids": [
+      "dalpiaz-g21-L6",
+      "gwt-v2-i556-L49-58"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "key": "Пользователь и область ограничения.",
+      "limit": "Предел и период из ТЗ."
+    },
+    "instructions": "Проверь последнюю разрешённую и следующую заявку при наличии свободных ресурсов. Сверхлимитная заявка не должна занять место. Не распространяй персональный предел на остальных пользователей.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g21-L6": "F. Dalpiaz, Requirements Data Sets (2018), g21-badcamp.txt, строка 6. https://zenodo.org/records/13880060/files/g21-badcamp.txt",
+      "gwt-v2-i556-L49-58": "GivenWhenThen v2, GivenWhenThen.json[556].feature_content (индекс с нуля), строки 49–58. MireilleBF/cucumber-demo · src/test/resources/features/biblio/api/APITesting.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "reservation.release",
+    "criterion": "После предусмотренного основания для освобождения резерва его объём снова доступен.",
+    "selector_text": "Release held inventory or reserved capacity upon cancellation or timeout.",
+    "applies_when": "ТЗ требует освобождать удержанные единицы при заданном событии, например отмене или истечении срока.",
+    "source_ids": [
+      "sylius-83b082d-verify_reserved_inventory_is_back_in_stock_on_order_cancelling-L22-40",
+      "pretix-capacity"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "hold": "Какие единицы удержаны.",
+      "trigger": "Условие снятия резерва."
+    },
+    "instructions": "Сопоставь доступные и удержанные единицы до и после события. Освободиться должен только нужный резерв и ровно на его величину. Не требуй истечения срока, если в задании только отмена.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "sylius-83b082d-verify_reserved_inventory_is_back_in_stock_on_order_cancelling-L22-40": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/admin/inventory/managing_inventory/verify_reserved_inventory_is_back_in_stock_on_order_cancelling.feature#L22-L40",
+      "pretix-capacity": "pretix. Расчёт доступной квоты и срок удержания мест. https://docs.pretix.eu/dev/development/concepts.html"
+    }
+  },
+  {
+    "id": "loan.check_out",
+    "criterion": "Выданный экземпляр числится за конкретным получателем и исключён из свободных экземпляров.",
+    "selector_text": "Check out an available item to a borrower and mark it unavailable.",
+    "applies_when": "Указана выдача вещи во временное пользование с учётом доступности.",
+    "source_ids": [
+      "gwt-v2-i1360-L12-16",
+      "gwt-v2-i103-L11-15"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Экземпляр.",
+      "borrower": "Получатель."
+    },
+    "instructions": "Сопоставь идентификатор экземпляра в активных выдачах получателя и в перечне доступных вещей. Проверь, что изменилась доступность этого экземпляра, а не всех одноимённых объектов.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1360-L12-16": "GivenWhenThen v2, GivenWhenThen.json[1360].feature_content (индекс с нуля), строки 12–16. 7ep/demo · src/bdd_test/resources/library/check_out_a_book.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i103-L11-15": "GivenWhenThen v2, GivenWhenThen.json[103].feature_content (индекс с нуля), строки 11–15. MireilleBF/cucumber-demo · src/test/resources/features/biblio/back/BookLoan.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "cart.remove_item",
+    "criterion": "Удаление позиции из корзины исключает её из расчёта и пересчитывает итог.",
+    "selector_text": "Remove one item from a shopping cart and recalculate the total for the remaining items.",
+    "applies_when": "Предусмотрено удаление позиции из торговой корзины. Пересчёт требуется при наличии суммы.",
+    "source_ids": [
+      "gwt-v2-i1503-L6-11",
+      "gwt-v2-i1316-L12-15",
+      "sylius-83b082d-removing_cart_item-L12-27"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Удаляемая позиция.",
+      "total": "Правила расчёта итога по ТЗ."
+    },
+    "instructions": "Начни с двух различимых позиций. Проверь, что осталась нужная и сумма учитывает её. После удаления последней позиции проверь пустую корзину. Условия доставки и скидок бери из ТЗ.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1503-L6-11": "GivenWhenThen v2, GivenWhenThen.json[1503].feature_content (индекс с нуля), строки 6–11. erlevren/Cucumber_AutomationExercises · src/test/resources/features/US1017_AutomationExercises.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i1316-L12-15": "GivenWhenThen v2, GivenWhenThen.json[1316].feature_content (индекс с нуля), строки 12–15. tuantran6698/Cucumber · src/test/resources/feature/swaglabsTest.feature. https://zenodo.org/records/17573782",
+      "sylius-83b082d-removing_cart_item-L12-27": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/cart/shopping_cart/removing_cart_item.feature#L12-L27"
+    }
+  },
+  {
+    "id": "cart.indicator",
+    "criterion": "Счётчик корзины отражает её текущий состав.",
+    "selector_text": "Keep the cart badge synchronized with its contents.",
+    "applies_when": "В ТЗ предусмотрен индикатор количества товаров в корзине.",
+    "source_ids": [
+      "gwt-v2-i392-L5-9",
+      "gwt-v2-i2042-L10-14"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "count": "Единицы товара или разные позиции по ТЗ."
+    },
+    "instructions": "Сопоставь показание до добавления и после него с фактическим содержимым. Уточни, считает ли интерфейс позиции или суммарное количество, прежде чем трактовать различие как дефект.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i392-L5-9": "GivenWhenThen v2, GivenWhenThen.json[392].feature_content (индекс с нуля), строки 5–9. ortoniKC/Cucumber-2022-letcode · src/test/java/features/addToCart.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i2042-L10-14": "GivenWhenThen v2, GivenWhenThen.json[2042].feature_content (индекс с нуля), строки 10–14. eyupUK/playwright-cucumber-nft · src/test/features/appSauceDemo/ui/ui_cart.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "checkout.total",
+    "criterion": "Итоговая сумма рассчитывается из цен и количества выбранных единиц с учётом правил заказа.",
+    "selector_text": "Compute the order total from item prices, quantities and specified adjustments.",
+    "applies_when": "Нужно считать или показывать стоимость набора товаров.",
+    "source_ids": [
+      "gwt-v2-i1586-L12-15",
+      "gwt-v2-i439-L14-16"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "items": "Цены и количества.",
+      "adjustments": "Только указанные скидки, сборы и округление."
+    },
+    "instructions": "Возьми две позиции с разными ценами и количеством, отличным от единицы у одной из них. Сверь ожидаемый итог и его изменение при смене количества. Не добавляй предполагаемые налоги или сборы.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1586-L12-15": "GivenWhenThen v2, GivenWhenThen.json[1586].feature_content (индекс с нуля), строки 12–15. jadvani/cucumber-java-gradle · bin/test/Checkout.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i439-L14-16": "GivenWhenThen v2, GivenWhenThen.json[439].feature_content (индекс с нуля), строки 14–16. semihcaglarr/Trendyol_Selenium_Cucumber_Task · src/test/java/featureFiles/All.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "inventory.enforce_stock",
+    "criterion": "Недоступный товар нельзя приобрести на этапе, где задана проверка остатка.",
+    "selector_text": "Block a sale or addition to cart when the requested item has no available stock.",
+    "applies_when": "ТЗ исключает продажу товара без остатка. Предзаказ и разрешённый отрицательный остаток учитываются отдельно.",
+    "source_ids": [
+      "gwt-v2-i2179-L8-11",
+      "gwt-v2-i231-L23-29",
+      "sylius-83b082d-inability_of_adding_a_product_with_insufficient_stock-L12-16"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "product": "Товар и вариант.",
+      "stage": "Этап контроля остатка."
+    },
+    "instructions": "Сопоставь товар с нулевым остатком и доступный товар. Проверь, что недоступная позиция не проходит требуемую операцию. Не требуй запрета на этапе корзины, если проверка задана только при оформлении.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i2179-L8-11": "GivenWhenThen v2, GivenWhenThen.json[2179].feature_content (индекс с нуля), строки 8–11. RashmiSandamini/Group_18_Cucumber_PW · ui-tests/tests/features/addtocart-outofstock.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i231-L23-29": "GivenWhenThen v2, GivenWhenThen.json[231].feature_content (индекс с нуля), строки 23–29. cucumber/cucumber-jvm · compatibility/src/test/resources/features/rules/rules.feature. https://zenodo.org/records/17573782",
+      "sylius-83b082d-inability_of_adding_a_product_with_insufficient_stock-L12-16": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/inventory/cart_inventory/inability_of_adding_a_product_with_insufficient_stock.feature#L12-L16"
+    }
+  },
+  {
+    "id": "checkout.address_mapping",
+    "criterion": "Доставка и выставление счёта используют предназначенные для них адреса.",
+    "selector_text": "Carry the chosen shipping and billing addresses into checkout without mixing them.",
+    "applies_when": "В ТЗ предусмотрены платёжный адрес и адрес доставки либо перенос сохранённого адреса в заказ.",
+    "source_ids": [
+      "gwt-v2-i1509-L13-15",
+      "gwt-v2-i853-L18-23",
+      "sylius-83b082d-filling_shipping_and_billing_address_details_as_guest-L13-29"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "source": "Источник адреса.",
+      "mode": "Один или разные адреса по ТЗ."
+    },
+    "instructions": "Проследи адрес из профиля или формы до соответствующего поля заказа. Если доступны разные адреса, используй различимые значения. Совпадение адресов обязательно только в режиме единого адреса.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1509-L13-15": "GivenWhenThen v2, GivenWhenThen.json[1509].feature_content (индекс с нуля), строки 13–15. erlevren/Cucumber_AutomationExercises · src/test/resources/features/US1023_AutomationExercises.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i853-L18-23": "GivenWhenThen v2, GivenWhenThen.json[853].feature_content (индекс с нуля), строки 18–23. NuriOzturk/Magento-Cucumber-Project · src/test/java/featureFiles/06_ProductOrdering.feature. https://zenodo.org/records/17573782",
+      "sylius-83b082d-filling_shipping_and_billing_address_details_as_guest-L13-29": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/checkout/addressing_order/filling_shipping_and_billing_address_details_as_guest.feature#L13-L29"
+    }
+  },
+  {
+    "id": "checkout.guest",
+    "criterion": "Оформление гостевого заказа завершается без обязательного создания учётной записи.",
+    "selector_text": "Complete checkout as a guest without mandatory account creation.",
+    "applies_when": "Покупка без регистрации прямо указана в ТЗ.",
+    "source_ids": [
+      "sylius-83b082d-ability_to_checkout_as_guest_with_a_registered_email-L15-22",
+      "sylius-83b082d-paying_offline_during_checkout_as_guest-L15-22"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "order": "Выбранные позиции.",
+      "contact": "Необходимые гостевые данные."
+    },
+    "instructions": "Проследи путь гостя с заполненными обязательными данными до подтверждения конкретного заказа. Регистрация или вход не должны блокировать этот путь. Не требуй оформления без контактных данных.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "sylius-83b082d-ability_to_checkout_as_guest_with_a_registered_email-L15-22": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/checkout/ability_to_checkout_as_guest_with_a_registered_email.feature#L15-L22",
+      "sylius-83b082d-paying_offline_during_checkout_as_guest-L15-22": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/checkout/paying_for_order/paying_offline_during_checkout_as_guest.feature#L15-L22"
+    }
+  },
+  {
+    "id": "checkout.shipping_eligibility",
+    "criterion": "Предлагаемые способы доставки соответствуют условиям конкретного заказа.",
+    "selector_text": "Offer only shipping methods applicable to the current order's weight, price or eligibility conditions.",
+    "applies_when": "Доступность доставки зависит от явно указанных характеристик заказа.",
+    "source_ids": [
+      "sylius-83b082d-viewing_available_shipping_methods_based_on_items_total-L18-24",
+      "sylius-83b082d-viewing_available_shipping_methods_based_on_total_weight-L20-26"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "attribute": "Значимый параметр заказа.",
+      "condition": "Правило применимости доставки."
+    },
+    "instructions": "Выбери два заказа по разные стороны заданного ограничения. Сопоставь списки доступных методов и результат выбора. Постоянное меню при разных условиях не подтверждает отбор.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "sylius-83b082d-viewing_available_shipping_methods_based_on_items_total-L18-24": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/shipping/applying_shipping_method_rules/viewing_available_shipping_methods_based_on_items_total.feature#L18-L24",
+      "sylius-83b082d-viewing_available_shipping_methods_based_on_total_weight-L20-26": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/shipping/applying_shipping_method_rules/viewing_available_shipping_methods_based_on_total_weight.feature#L20-L26"
+    }
+  },
+  {
+    "id": "checkout.zero_total",
+    "criterion": "Заказ с нулевой суммой завершается без обязательного платёжного шага.",
+    "selector_text": "Allow zero-total checkout to proceed without collecting payment when specified.",
+    "applies_when": "В задании разрешено оформление бесплатного заказа без платежа.",
+    "source_ids": [
+      "sylius-83b082d-skipping_payment_step_when_order_total_is_zero-L16-36",
+      "sylius-83b082d-skipping_payment_step_when_order_total_is_zero_after_applying_coupon-L18-27"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "reason": "Почему итог равен нулю."
+    },
+    "instructions": "Сравни заказ с итогом ноль и заказ с положительной суммой. В бесплатном сценарии проверь сохранение заказа без обязательных платёжных данных. Не распространяй это на все заказы со скидками.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "sylius-83b082d-skipping_payment_step_when_order_total_is_zero-L16-36": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/checkout/skipping_payment_step_when_order_total_is_zero.feature#L16-L36",
+      "sylius-83b082d-skipping_payment_step_when_order_total_is_zero_after_applying_coupon-L18-27": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/checkout/skipping_payment_step_when_order_total_is_zero_after_applying_coupon.feature#L18-L27"
+    }
+  },
+  {
+    "id": "currency.switch",
+    "criterion": "При смене валюты суммы и обозначения соответствуют выбранной валюте.",
+    "selector_text": "Display prices in the currency selected by the customer.",
+    "applies_when": "ТЗ даёт пользователю выбор валюты отображения.",
+    "source_ids": [
+      "gwt-v2-i907-L4-7",
+      "sylius-83b082d-switching_current_currency-L27-30"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "currency": "Поддерживаемые валюты.",
+      "pricing": "Правило цен или конвертации, если задано."
+    },
+    "instructions": "Сопоставь отображение одного товара в двух валютах. Проверь используемую цену и единицу измерения. Не навязывай обменный курс при возможности отдельных прайс-листов.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i907-L4-7": "GivenWhenThen v2, GivenWhenThen.json[907].feature_content (индекс с нуля), строки 4–7. abdelnaby1/fwd_project · features/Currencies/F03_currencies.feature. https://zenodo.org/records/17573782",
+      "sylius-83b082d-switching_current_currency-L27-30": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/currency/switching_current_currency.feature#L27-L30"
+    }
+  },
+  {
+    "id": "payment.refund",
+    "criterion": "Возврат средств связан с исходным платежом, а результат операции отражён в его состоянии.",
+    "selector_text": "Process a refund for a prior payment and track the refund outcome.",
+    "applies_when": "В ТЗ есть возврат средств. Сама возможность отменить заказ не является основанием.",
+    "source_ids": [
+      "dalpiaz-g21-L20",
+      "sylius-83b082d-refunding_order_payment-L20-29",
+      "pretix-orders"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "payment": "Исходная оплаченная операция.",
+      "scope": "Вид и размер возврата по ТЗ."
+    },
+    "instructions": "Проверь связь возврата с конкретным платежом и отражение подтверждённого результата на тестовых данных. Если требуется реальное взаимодействие с провайдером, одной ручной смены статуса недостаточно. Не выполняй денежные операции.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "dalpiaz-g21-L20": "F. Dalpiaz, Requirements Data Sets (2018), g21-badcamp.txt, строка 20. https://zenodo.org/records/13880060/files/g21-badcamp.txt",
+      "sylius-83b082d-refunding_order_payment-L20-29": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/admin/order/managing_orders/handling_order_payment/refunding_order_payment.feature#L20-L29",
+      "pretix-orders": "pretix. Состояния заказа, срок оплаты и связанные возвраты. https://docs.pretix.eu/dev/api/resources/orders.html"
+    }
+  },
+  {
+    "id": "balance.withdraw",
+    "criterion": "Допустимый вывод средств уменьшает доступный остаток на соответствующую сумму.",
+    "selector_text": "Withdraw an allowed amount and reflect it in the remaining account balance.",
+    "applies_when": "Прямо предусмотрен вывод средств или списание доступного кредита.",
+    "source_ids": [
+      "gwt-v2-i472-L4-15",
+      "gwt-v2-i562-L4-12"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "balance": "Контрольный баланс.",
+      "amount": "Размер списания."
+    },
+    "instructions": "На синтетическом примере с известными значениями сопоставь запрошенное списание и остаток по тому же счёту. Учитывай комиссию только по правилу из ТЗ. Не проводи реальных операций.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i472-L4-15": "GivenWhenThen v2, GivenWhenThen.json[472].feature_content (индекс с нуля), строки 4–15. tonux/cucumber-spring-boot · src/test/resources/features/withdraw_amount.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i562-L4-12": "GivenWhenThen v2, GivenWhenThen.json[562].feature_content (индекс с нуля), строки 4–12. PashaBarahimi/Software-Testing-Course-Projects · Baloot1/src/test/resources/withdrawCredit.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "balance.insufficient_funds",
+    "criterion": "При нехватке доступного остатка запрещённое списание отклоняется без уменьшения баланса.",
+    "selector_text": "Reject a withdrawal exceeding the allowed balance and preserve the original funds.",
+    "applies_when": "ТЗ ограничивает списание доступными средствами, кредитование сверх лимита исключено.",
+    "source_ids": [
+      "gwt-v2-i562-L14-18",
+      "gwt-v2-i2037-L9-12"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "available": "Доступный остаток с учётом правил.",
+      "request": "Сумма сверх лимита."
+    },
+    "instructions": "На тестовом примере проверь отклонение операции и прежний остаток после попытки. Сравни с допустимой суммой. Не выноси заключение о лимите, если в ТЗ допускается кредитование.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i562-L14-18": "GivenWhenThen v2, GivenWhenThen.json[562].feature_content (индекс с нуля), строки 14–18. PashaBarahimi/Software-Testing-Course-Projects · Baloot1/src/test/resources/withdrawCredit.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i2037-L9-12": "GivenWhenThen v2, GivenWhenThen.json[2037].feature_content (индекс с нуля), строки 9–12. einnor/gherkin-demo · features/withdrawal.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "payment.cancelled_order_guard",
+    "criterion": "После отмены заказа связанные с ним платёжные операции блокируются в пределах заданного правила.",
+    "selector_text": "Disallow payment or payment-method changes on cancelled orders.",
+    "applies_when": "Для отменённого заказа определён явный запрет оплаты или изменения способа оплаты.",
+    "source_ids": [
+      "sylius-83b082d-preventing_changing_the_payment_method_of_a_cancelled_order-L21-24",
+      "sylius-83b082d-preventing_to_pay_for_cancelled_order-L17-22"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "operation": "Запрещённая после отмены операция."
+    },
+    "instructions": "Сопоставь доступность операции у активного заказа и после отмены. Проверь фактическое состояние платежа и отсутствие недопустимого результата. Не делай реальных платежей.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "sylius-83b082d-preventing_changing_the_payment_method_of_a_cancelled_order-L21-24": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/checkout/paying_for_order/preventing_changing_the_payment_method_of_a_cancelled_order.feature#L21-L24",
+      "sylius-83b082d-preventing_to_pay_for_cancelled_order-L17-22": "Sylius. https://github.com/Sylius/Sylius/blob/83b082d34494fc97407f5d9662aa9867e2a6de0d/features/shop/checkout/paying_for_order/preventing_to_pay_for_cancelled_order.feature#L17-L22"
+    }
+  },
+  {
+    "id": "ui.drag_drop",
+    "criterion": "Перетаскивание меняет положение выбранного элемента в целевой области.",
+    "selector_text": "Move an item by dragging it to a target or reordering it by drag and drop.",
+    "applies_when": "ТЗ явно называет перетаскивание способом перемещения или изменения порядка.",
+    "source_ids": [
+      "gwt-v2-i557-L6-8",
+      "gwt-v2-i2053-L3-7"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "item": "Перемещаемый элемент.",
+      "target": "Место или позиция назначения."
+    },
+    "instructions": "Проверь итоговое место или порядок после отпускания элемента. Временное следование курсору не доказывает завершения переноса. Не требуй сохранения между сеансами без основания.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i557-L6-8": "GivenWhenThen v2, GivenWhenThen.json[557].feature_content (индекс с нуля), строки 6–8. NoushinB/Selenium-WebDriver-Java-Testing-Example · src/test/resources/features/webdriver_fundamental/dragAndDrop.feature. https://zenodo.org/records/17573782",
+      "gwt-v2-i2053-L3-7": "GivenWhenThen v2, GivenWhenThen.json[2053].feature_content (индекс с нуля), строки 3–7. gdautoqa/playwright-ui-bdd-cucumber · src/features/drag-and-drop.feature. https://zenodo.org/records/17573782"
+    }
+  },
+  {
+    "id": "ui.tab_panel",
+    "criterion": "Активация вкладки показывает соответствующую панель и меняет активную вкладку.",
+    "selector_text": "Activate a tab to show its associated panel in a tabbed interface.",
+    "applies_when": "ТЗ требует переключение между вкладками одной области интерфейса.",
+    "source_ids": [
+      "wai-tabs",
+      "wai-tabs-example"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "tabs": "Вкладки и их панели."
+    },
+    "instructions": "Сопоставь минимум две разные вкладки с содержимым. После выбора активной должна стать нужная панель, а прежняя скрыться. Не путай с открытием отдельной вкладки браузера.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "wai-tabs": "W3C WAI APG. Связь вкладки и содержимого. https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+      "wai-tabs-example": "W3C WAI APG. Вкладки с автоматическим переключением. https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-automatic/"
+    }
+  },
+  {
+    "id": "ui.disclosure",
+    "criterion": "Управляющий элемент раскрывает или сворачивает содержимое связанного раздела.",
+    "selector_text": "Expand and collapse the associated disclosure or accordion panel.",
+    "applies_when": "Есть раскрывающиеся разделы с заданным поведением, например аккордеон вопросов и ответов.",
+    "source_ids": [
+      "wai-accordion",
+      "wai-accordion-example"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "section": "Заголовок и связанный блок."
+    },
+    "instructions": "Сопоставь состояние элемента управления и видимость его содержимого. Проверь обратное действие, если оно разрешено. Не предполагай, что раскрытие одного раздела обязано закрывать все остальные.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "wai-accordion": "W3C WAI APG. Свёрнутые и развёрнутые разделы. https://www.w3.org/WAI/ARIA/apg/patterns/accordion/",
+      "wai-accordion-example": "W3C WAI APG. Разделы формы с раскрываемым содержимым. https://www.w3.org/WAI/ARIA/apg/patterns/accordion/examples/accordion/"
+    }
+  },
+  {
+    "id": "ui.carousel",
+    "criterion": "Переключатели карусели показывают следующий или предыдущий слайд.",
+    "selector_text": "Use the carousel controls to move between slides.",
+    "applies_when": "Нужна карусель с ручным переключением элементов.",
+    "source_ids": [
+      "gwt-v2-i1315-L6-13",
+      "wai-carousel"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "slides": "Слайды.",
+      "commands": "Предусмотренные команды."
+    },
+    "instructions": "Проследи изменение активного слайда и его содержимого после каждой заявленной команды. Индикатор без смены слайда недостаточен. Не требуй циклического перехода или автопрокрутки без основания.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1315-L6-13": "GivenWhenThen v2, GivenWhenThen.json[1315].feature_content (индекс с нуля), строки 6–13. tuantran6698/Cucumber · src/test/resources/feature/carouselTest.feature. https://zenodo.org/records/17573782",
+      "wai-carousel": "W3C WAI APG. Переключение слайдов. https://www.w3.org/WAI/ARIA/apg/patterns/carousel/"
+    }
+  },
+  {
+    "id": "ui.modal_focus",
+    "criterion": "При открытии модального окна клавиатурный фокус переходит внутрь и остаётся там до закрытия.",
+    "selector_text": "Move keyboard focus into a modal dialog and keep tab navigation inside while open.",
+    "applies_when": "В ТЗ требуется клавиатурная доступность модального окна либо указан этот сценарий фокуса.",
+    "source_ids": [
+      "wai-dialog",
+      "wai-dialog-example"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "dialog": "Модальное окно.",
+      "trigger": "Элемент открытия."
+    },
+    "instructions": "Проверь начальное положение фокуса, переходы Tab и Shift+Tab на границах и возврат в логичную точку после закрытия. Для подтверждения поведения нужны браузерные свидетельства.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "wai-dialog": "W3C WAI APG. Модальный диалог и управление фокусом. https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "wai-dialog-example": "W3C WAI APG. Диалог с адресными данными. https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/dialog/"
+    }
+  },
+  {
+    "id": "ui.date_picker",
+    "criterion": "Выбранный в календаре день становится значением связанного поля даты.",
+    "selector_text": "Select a date in a calendar widget and propagate it to the linked input.",
+    "applies_when": "ТЗ требует выбора даты через календарь.",
+    "source_ids": [
+      "gwt-v2-i1125-L9-12",
+      "wai-date"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "field": "Поле даты.",
+      "format": "Ожидаемый формат, если задан."
+    },
+    "instructions": "Сравни две даты, желательно из разных месяцев. Проверь, что в поле и в значении формы оказывается выбранный день без смещения. Не навязывай собственный формат даты или кнопку «Сегодня».",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "gwt-v2-i1125-L9-12": "GivenWhenThen v2, GivenWhenThen.json[1125].feature_content (индекс с нуля), строки 9–12. jussaragranja/SeleniumEasyTest2 · src/test/resources/features/datepicker/datepicker.feature. https://zenodo.org/records/17573782",
+      "wai-date": "W3C WAI APG. Выбор даты в календаре. https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/"
+    }
+  },
+  {
+    "id": "ui.initial_view_unblocked",
+    "criterion": "Основной экран доступен сразу после загрузки: скрытые окна и оверлеи действительно не видны, а открытые можно закрыть.",
+    "selector_text": "The main view is not covered by a dialog or overlay that should be hidden.",
+    "applies_when": "Любое веб-приложение с модальными окнами, оверлеями или скрываемыми блоками.",
+    "source_ids": [
+      "whatwg-hidden"
+    ],
+    "rule": "llm",
+    "parameters": {
+      "overlays": "Модальные окна, оверлеи и другие скрываемые блоки."
+    },
+    "instructions": "Для каждого окна, оверлея и блока с атрибутом hidden найди CSS его класса или id. Если там задан display (flex, grid, block), он отменяет hidden: блок виден всегда, и нужно отдельное правило [hidden] { display: none }. Если такого правила нет ни для блока, ни глобально, это FAIL. Для скрытия через класс проверь, что начальное состояние скрытое, а обработчик закрытия меняет именно этот класс.",
+    "checker_status": "not_applicable",
+    "source_notes": {
+      "whatwg-hidden": "HTML Living Standard, атрибут hidden: он реализуется через CSS, поэтому авторское правило display отменяет скрытие. https://html.spec.whatwg.org/multipage/interaction.html#the-hidden-attribute"
+    }
+  }
+]

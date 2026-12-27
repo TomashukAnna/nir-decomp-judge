@@ -108,7 +108,9 @@ def check_component_color(
     return check_background_color(expected_color, observed_colors)
 
 
-def load_bank(path: Path, source: Path | None = None) -> list[Template]:
+def load_bank(
+    path: Path, source: Path | None = None, *, allow_external: bool = False
+) -> list[Template]:
     templates = [
         Template.model_validate(row) for row in json.loads(path.read_text(encoding="utf-8"))
     ]
@@ -124,12 +126,19 @@ def load_bank(path: Path, source: Path | None = None) -> list[Template]:
     if not templates or len({item.id for item in templates}) != len(templates):
         raise ValueError("Bank needs unique template IDs")
     for item in templates:
+        external = {name for name in item.source_ids if not name.startswith("webgen-train-")}
         if len(set(item.source_ids)) != len(item.source_ids) or (
-            known_ids is not None and not set(item.source_ids) <= known_ids
+            known_ids is not None and not set(item.source_ids) - external <= known_ids
         ):
             raise ValueError(f"Invalid source IDs for {item.id}")
-        if any(not source.startswith("webgen-train-") for source in item.source_ids):
+        if external and not allow_external:
             raise ValueError(f"Non-train source ID for {item.id}")
+        # An external card must stay traceable, and a WebGen test ID is never a source.
+        if any(
+            name.startswith("webgen-") or "https://" not in item.source_notes.get(name, "")
+            for name in external
+        ):
+            raise ValueError(f"External source needs a linked note for {item.id}")
         if item.specializes is not None and (
             item.specializes == item.id or item.specializes not in {card.id for card in templates}
         ):
@@ -146,8 +155,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bank", type=Path, default=Path("configs/requirement-bank.json"))
     parser.add_argument("--source", type=Path, default=Path("data/requirements"))
+    parser.add_argument("--allow-external", action="store_true")
     args = parser.parse_args()
-    print(f"Validated {len(load_bank(args.bank, args.source))} requirement templates")
+    templates = load_bank(args.bank, args.source, allow_external=args.allow_external)
+    print(f"Validated {len(templates)} requirement templates")
 
 
 if __name__ == "__main__":

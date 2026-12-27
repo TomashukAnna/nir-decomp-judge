@@ -142,3 +142,21 @@ def test_visual_card_limit_is_enforced(tmp_path: Path) -> None:
     chat = ScriptedChat([_reply("ui.color")] * 3)
     with pytest.raises(ValueError, match="visual cards"):
         select_and_adapt("Use teal.", config, chat_client=chat)
+
+
+def test_hints_and_always_cards_extend_the_checklist(tmp_path: Path) -> None:
+    config = _config(tmp_path, maximum=1).model_copy(
+        update={"max_hints": 2, "always_requirements": ["account.own_data"]}
+    )
+    reply = json.loads(_reply("ui.color"))
+    # Unknown, repeated and already selected IDs are dropped because hints are optional.
+    reply["hints"] = ["missing.card", "ui.color", "account.own_data"]
+    selection = select_and_adapt("Spec", config, chat_client=ScriptedChat([json.dumps(reply)]))
+    assert [item.requirement_id for item in selection.requirements] == [
+        "ui.color",
+        "account.own_data",
+    ]
+    assert selection.hints == []
+    config = config.model_copy(update={"always_requirements": [], "cache": tmp_path / "c2.json"})
+    selection = select_and_adapt("Spec", config, chat_client=ScriptedChat([json.dumps(reply)]))
+    assert [hint.requirement_id for hint in selection.hints] == ["account.own_data"]

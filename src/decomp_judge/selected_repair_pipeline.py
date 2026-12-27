@@ -154,6 +154,12 @@ def run(
             json.dumps(selection.judge_requirements(), ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        hints = selection.hints if isinstance(selection, AdaptedSelection) else []
+        hints_path = selection_dir / "judge-hints.json"
+        hints_path.write_text(
+            json.dumps([row.model_dump() for row in hints], ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
         selector_tokens = selection.usage.as_artifact()
         (selection_dir / "tokens.json").write_text(
             json.dumps(selector_tokens, ensure_ascii=False, indent=2) + "\n",
@@ -171,6 +177,7 @@ def run(
             tracking,
             nested=True,
             task=task,
+            hints_path=hints_path,
         )
         repair_summary = json.loads(
             (output / "repair" / "pipeline-summary.json").read_text(encoding="utf-8")
