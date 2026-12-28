@@ -31,6 +31,7 @@ class RepairPipelineConfig(BaseModel):
     repair_max_steps: int = Field(default=24, gt=0)
     judge_mode: JudgeMode = "strict"
     max_findings: int = Field(default=8, ge=1)
+    use_cards: bool = True
     dataset: str = Field(min_length=1)
     task: str = Field(min_length=1)
     pr: str = Field(min_length=1)
@@ -83,6 +84,7 @@ def run(
             mode=config.judge_mode,
             hints=load_hints(hints_path) if hints_path is not None else [],
             max_findings=config.max_findings,
+            use_cards=config.use_cards,
         )
     )
     commit, branch = committed_version(allow_untracked_under=(Path("results"),))
@@ -117,6 +119,7 @@ def run(
                 "judge_max_steps": config.judge_max_steps,
                 "repair_max_steps": config.repair_max_steps,
                 "judge_mode": config.judge_mode,
+                "use_cards": config.use_cards,
                 "opencode_config": str(config.opencode_config),
             }
         )

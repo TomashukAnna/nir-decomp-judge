@@ -1,0 +1,12 @@
+opencode_config: opencode.json
+judge_instruction: configs/judge-agent-guided.md
+repair_instruction: configs/repair-coder.md
+max_repair_iterations: 0
+judge_max_steps: 16
+repair_max_steps: 24
+dataset: WebGen-Bench
+task: unspecified
+pr: not-opened
+judge_mode: recommend
+max_findings: 8
+use_cards: false

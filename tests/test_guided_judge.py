@@ -42,6 +42,17 @@ def test_prompt_places_cards_by_mode() -> None:
     assert "data.export" in advice and "search.empty_state" in advice
 
 
+def test_no_cards_ablation_changes_only_the_advice_list() -> None:
+    full = guided_prompt("SPEC", [CARD], Guidance(mode="recommend", hints=[HINT]), 5)
+    bare = guided_prompt(
+        "SPEC", [CARD], Guidance(mode="recommend", hints=[HINT], use_cards=False), 5
+    )
+    cards = json.dumps([CARD.model_dump(), HINT.model_dump()], ensure_ascii=False)
+    assert bare == full.replace(cards, "[]")
+    with pytest.raises(ValueError, match="needs cards"):
+        Guidance(mode="hybrid", use_cards=False)
+
+
 def test_hybrid_needs_every_verdict_and_accepts_findings(app: Path) -> None:
     guidance = Guidance(mode="hybrid", max_findings=1)
     finding = _row("X1", criteria="Reports list sections")

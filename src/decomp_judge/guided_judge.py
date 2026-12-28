@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from decomp_judge.judge_validator import (
     Evidence,
@@ -33,6 +33,14 @@ class Guidance(BaseModel):
     mode: Literal["recommend", "hybrid"]
     hints: list[Requirement] = Field(default_factory=list)
     max_findings: int = Field(default=8, ge=1)
+    use_cards: bool = True
+
+    @model_validator(mode="after")
+    def checklist_needs_cards(self) -> "Guidance":
+        """Only advice can be withheld: a checklist without cards has nothing to judge."""
+        if self.mode == "hybrid" and not self.use_cards:
+            raise ValueError("hybrid mode needs cards")
+        return self
 
 
 class Finding(BaseModel):
@@ -77,9 +85,15 @@ def load_guided(path: Path) -> GuidedJudgment:
 def guided_prompt(
     specification: str, requirements: list[Requirement], guidance: Guidance, max_steps: int
 ) -> str:
-    """Place the same selected cards in the checklist or in the advice section."""
+    """Place the same selected cards in the checklist or in the advice section.
+
+    With `use_cards` off the prompt keeps its form but the advice list is empty: the
+    ablation that separates the effect of the cards from the effect of the instruction.
+    """
     checklist = requirements if guidance.mode == "hybrid" else []
     advice = guidance.hints if guidance.mode == "hybrid" else [*requirements, *guidance.hints]
+    if not guidance.use_cards:
+        advice = []
 
     def render(rows: list[Requirement]) -> str:
         return json.dumps([row.model_dump() for row in rows], ensure_ascii=False)
