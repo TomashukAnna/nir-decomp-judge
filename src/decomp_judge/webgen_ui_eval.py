@@ -565,7 +565,13 @@ def run_case(
     raise RuntimeError("Step budget exhausted without a valid answer")
 
 
-def evaluate_app(task: UiTask, app: Path, config: UiEvalConfig, output: Path) -> dict[str, Any]:
+def evaluate_app(
+    task: UiTask,
+    app: Path,
+    config: UiEvalConfig,
+    output: Path,
+    case_indices: list[int] | None = None,
+) -> dict[str, Any]:
     """Start one application and evaluate all of its test cases in fresh browser contexts."""
     from playwright.sync_api import sync_playwright
 
@@ -573,60 +579,65 @@ def evaluate_app(task: UiTask, app: Path, config: UiEvalConfig, output: Path) ->
     agent = UiAgent(config)
     started = time.monotonic()
     results: list[CaseResult] = []
+    selected = list(enumerate(task.ui_instruct))
+    if case_indices is not None:
+        selected = [(index, task.ui_instruct[index]) for index in case_indices]
     record: dict[str, Any] = {"webgen_id": task.id, "application": str(app)}
+    phase = "launch"
     with tempfile.TemporaryDirectory(prefix=f"ui-eval-{task.id}-") as tmp:
         try:
-            with (
-                _launch_with_retry(app, config, Path(tmp)) as (url, kind),
-                sync_playwright() as pw,
-            ):
+            with _launch_with_retry(app, config, Path(tmp)) as (url, kind):
                 record["launch_kind"] = kind
-                browser = pw.chromium.launch(channel=config.browser_channel)
-                try:
-                    for index, case in enumerate(task.ui_instruct):
-                        trace: list[Any] = []
-                        context = browser.new_context(
-                            viewport={
-                                "width": config.viewport_width,
-                                "height": config.viewport_height,
-                            }
-                        )
-                        page = context.new_page()
-                        page.on("dialog", lambda dialog: dialog.accept())
-                        try:
-                            verdict, reason, steps = run_case(page, agent, url, case, config, trace)
-                            error = None
-                        except Exception as exc:
-                            verdict, reason, steps, error = None, "", 0, str(exc)[:500]
-                        with suppress(Exception):
-                            page.screenshot(path=str(output / f"case-{index:02d}.png"))
-                        context.close()
-                        results.append(
-                            CaseResult(
-                                index=index,
-                                task=case.task,
-                                expected_result=case.expected_result,
-                                verdict=verdict,
-                                reason=reason,
-                                steps=steps,
-                                error=error,
+                phase = "evaluation"
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch(channel=config.browser_channel)
+                    try:
+                        for index, case in selected:
+                            trace: list[Any] = []
+                            context = browser.new_context(
+                                viewport={
+                                    "width": config.viewport_width,
+                                    "height": config.viewport_height,
+                                }
                             )
-                        )
-                        (output / f"case-{index:02d}-trace.json").write_text(
-                            json.dumps(trace, ensure_ascii=False, indent=2), encoding="utf-8"
-                        )
-                finally:
-                    browser.close()
+                            page = context.new_page()
+                            page.on("dialog", lambda dialog: dialog.accept())
+                            try:
+                                verdict, reason, steps = run_case(
+                                    page, agent, url, case, config, trace
+                                )
+                                error = None
+                            except Exception as exc:
+                                verdict, reason, steps, error = None, "", 0, str(exc)[:500]
+                            with suppress(Exception):
+                                page.screenshot(path=str(output / f"case-{index:02d}.png"))
+                            context.close()
+                            results.append(
+                                CaseResult(
+                                    index=index,
+                                    task=case.task,
+                                    expected_result=case.expected_result,
+                                    verdict=verdict,
+                                    reason=reason,
+                                    steps=steps,
+                                    error=error,
+                                )
+                            )
+                            (output / f"case-{index:02d}-trace.json").write_text(
+                                json.dumps(trace, ensure_ascii=False, indent=2), encoding="utf-8"
+                            )
+                    finally:
+                        browser.close()
             record["status"] = (
                 "completed" if all(r.error is None for r in results) else "case_errors"
             )
         except Exception as exc:
-            record["status"] = "launch_failed"
+            record["status"] = "launch_failed" if phase == "launch" else "evaluation_failed"
             record["error"] = str(exc)[:2000]
         for log in sorted(Path(tmp).glob("attempt-*/server.log")):
             shutil.copy(log, output / f"{log.parent.name}-server.log")
     # Infrastructure failures are missing observations, not negative verdicts.
-    if len(results) < len(task.ui_instruct):
+    if len(results) < len(selected):
         results += [
             CaseResult(
                 index=index,
@@ -637,7 +648,7 @@ def evaluate_app(task: UiTask, app: Path, config: UiEvalConfig, output: Path) ->
                 steps=0,
                 error=record.get("error"),
             )
-            for index, case in list(enumerate(task.ui_instruct))[len(results) :]
+            for index, case in selected[len(results) :]
         ]
     counts = {name: sum(r.verdict == name for r in results) for name in SCORES}
     record.update(
@@ -687,10 +698,19 @@ def run(
     variant: str,
     output: Path,
     tracking: TrackingSettings,
+    *,
+    case_indices: list[int] | None = None,
 ) -> str:
     """Evaluate one variant (a mapping WebGen ID -> application directory)."""
     config = UiEvalConfig.model_validate(yaml.safe_load(config_path.read_text(encoding="utf-8")))
     tasks = load_tasks(test_jsonl, sorted(apps))
+    if case_indices is not None and (
+        len(tasks) != 1
+        or not case_indices
+        or len(set(case_indices)) != len(case_indices)
+        or any(i < 0 or i >= len(tasks[0].ui_instruct) for i in case_indices)
+    ):
+        raise ValueError("Case indices must be unique valid indices for exactly one task")
     for identifier, path in apps.items():
         if not path.is_dir():
             raise ValueError(f"Application for {identifier} does not exist: {path}")
@@ -727,12 +747,17 @@ def run(
         )
         mlflow.log_text(config_path.read_text(encoding="utf-8"), "inputs/config.yaml")
         mlflow.log_dict({k: str(v) for k, v in apps.items()}, "inputs/apps.json")
+        mlflow.log_dict({"case_indices": case_indices}, "inputs/case-selection.json")
         started = time.monotonic()
         with ThreadPoolExecutor(max_workers=config.parallel_apps) as pool:
             records = list(
                 pool.map(
                     lambda task: evaluate_app(
-                        task, apps[task.id].resolve(), config, output / f"task-{task.id}"
+                        task,
+                        apps[task.id].resolve(),
+                        config,
+                        output / f"task-{task.id}",
+                        case_indices,
                     ),
                     tasks,
                 )
@@ -760,7 +785,11 @@ def run(
             ),
             "evaluated_cases": sum(c["verdict"] is not None for c in cases),
             "unevaluated_cases": sum(c["verdict"] is None for c in cases),
-            "launch_failures": [r["webgen_id"] for r in records if r["status"] != "completed"],
+            "launch_failures": [r["webgen_id"] for r in records if r["status"] == "launch_failed"],
+            "case_errors": [r["webgen_id"] for r in records if r["status"] == "case_errors"],
+            "evaluation_failures": [
+                r["webgen_id"] for r in records if r["status"] == "evaluation_failed"
+            ],
             "per_task": {
                 r["webgen_id"]: {"accuracy": r["accuracy"], "counts": r["counts"]} for r in records
             },
@@ -777,6 +806,8 @@ def run(
                 "no": float(summary["no"]),
                 "case_count": float(len(cases)),
                 "launch_failures": float(len(summary["launch_failures"])),
+                "case_errors": float(len(summary["case_errors"])),
+                "evaluation_failures": float(len(summary["evaluation_failures"])),
                 "eval_tokens": float(totals.total_tokens),
                 "eval_seconds": time.monotonic() - started,
             }
@@ -798,11 +829,20 @@ def main() -> None:
     )
     parser.add_argument("--variant", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--case-index", type=int, action="append")
     args = parser.parse_args()
     apps = {
         key: Path(value) for key, value in json.loads(args.apps.read_text(encoding="utf-8")).items()
     }
-    run_id = run(args.config, args.test_jsonl, apps, args.variant, args.output, TrackingSettings())
+    run_id = run(
+        args.config,
+        args.test_jsonl,
+        apps,
+        args.variant,
+        args.output,
+        TrackingSettings(),
+        case_indices=args.case_index,
+    )
     print(run_id)
 
 

@@ -138,3 +138,76 @@ def test_launch_failure_is_not_a_negative_verdict(
     assert result["counts"]["NO"] == 0
     assert result["accuracy"] is None
     assert result["unevaluated_cases"] == 1
+
+
+def test_retry_selects_original_case_index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import playwright.sync_api
+
+    class FakeAgent:
+        def __init__(self, config: UiEvalConfig) -> None:
+            self.usage = TokenUsage()
+
+    class Page:
+        def on(self, *args: object) -> None:
+            pass
+
+        def screenshot(self, **kwargs: object) -> None:
+            pass
+
+    class Context:
+        def new_page(self) -> Page:
+            return Page()
+
+        def close(self) -> None:
+            pass
+
+    class Browser:
+        def new_context(self, **kwargs: object) -> Context:
+            return Context()
+
+        def close(self) -> None:
+            pass
+
+    class BrowserType:
+        def launch(self, **kwargs: object) -> Browser:
+            return Browser()
+
+    class Playwright:
+        chromium = BrowserType()
+
+        def __enter__(self) -> "Playwright":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+    @contextmanager
+    def launch(*args: object, **kwargs: object) -> Iterator[tuple[str, str]]:
+        yield "http://localhost", "static"
+
+    seen: list[str] = []
+
+    def case(*args: object) -> tuple[str, str, int]:
+        item = args[3]
+        assert isinstance(item, evaluator.UiCase)
+        seen.append(item.task)
+        return "YES", "observed", 1
+
+    monkeypatch.setattr(evaluator, "UiAgent", FakeAgent)
+    monkeypatch.setattr(evaluator, "_launch_with_retry", launch)
+    monkeypatch.setattr(evaluator, "run_case", case)
+    monkeypatch.setattr(playwright.sync_api, "sync_playwright", Playwright)
+    task = evaluator.UiTask.model_validate(
+        {
+            "id": "000001",
+            "instruction": "Test",
+            "ui_instruct": [
+                {"task": "first", "expected_result": "one"},
+                {"task": "second", "expected_result": "two"},
+            ],
+        }
+    )
+    result = evaluator.evaluate_app(task, tmp_path, _config(tmp_path), tmp_path / "out", [1])
+    assert seen == ["second"]
+    assert result["cases"][0]["index"] == 1
+    assert result["evaluated_cases"] == 1
