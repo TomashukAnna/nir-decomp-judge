@@ -1,11 +1,23 @@
 """Offline tests for the WebGen-style UI evaluation helpers."""
 
 import json
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from urllib.request import urlopen
 
 import pytest
 
-from decomp_judge.webgen_ui_eval import UiEvalConfig, _parse_action, launch_command, load_tasks
+import decomp_judge.webgen_ui_eval as evaluator
+from decomp_judge.selector_usage import TokenUsage
+from decomp_judge.webgen_ui_eval import (
+    UiEvalConfig,
+    _parse_action,
+    launch_command,
+    load_tasks,
+    running_app,
+)
 
 
 def _config(tmp_path: Path) -> UiEvalConfig:
@@ -83,3 +95,46 @@ def test_load_tasks_reads_ui_cases(tmp_path: Path) -> None:
     assert task.ui_instruct[0].expected_result == "Opens"
     with pytest.raises(ValueError):
         load_tasks(source, ["000002"])
+
+
+def test_static_server_starts_and_stops(tmp_path: Path) -> None:
+    app = tmp_path / "source"
+    app.mkdir()
+    (app / "index.html").write_text("hello", encoding="utf-8")
+    work = tmp_path / "work"
+    work.mkdir()
+    config = _config(tmp_path).model_copy(update={"app_python": Path(sys.executable)})
+    with running_app(app, config, work) as (url, kind):
+        assert kind == "static"
+        with urlopen(url, timeout=5) as response:
+            assert response.read() == b"hello"
+    with pytest.raises(OSError):
+        urlopen(url, timeout=2)
+
+
+def test_launch_failure_is_not_a_negative_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class FakeAgent:
+        def __init__(self, config: UiEvalConfig) -> None:
+            self.usage = TokenUsage()
+
+    @contextmanager
+    def failed_launch(*args: object, **kwargs: object) -> Iterator[tuple[str, str]]:
+        raise RuntimeError("server unavailable")
+        yield
+
+    monkeypatch.setattr(evaluator, "UiAgent", FakeAgent)
+    monkeypatch.setattr(evaluator, "_launch_with_retry", failed_launch)
+    task = evaluator.UiTask.model_validate(
+        {
+            "id": "000001",
+            "instruction": "Test",
+            "ui_instruct": [{"task": "Open", "expected_result": "Visible"}],
+        }
+    )
+    result = evaluator.evaluate_app(task, tmp_path, _config(tmp_path), tmp_path / "out")
+    assert result["cases"][0]["verdict"] is None
+    assert result["counts"]["NO"] == 0
+    assert result["accuracy"] is None
+    assert result["unevaluated_cases"] == 1

@@ -57,6 +57,7 @@ class UiEvalConfig(BaseModel):
     page_text_chars: int = Field(default=2500, gt=0)
     parallel_apps: int = Field(default=2, ge=1)
     node_bin: Path
+    browser_channel: str | None = None
     # Generated apps get their own interpreter so their requirements never touch this project.
     app_python: Path
     dataset: str = Field(min_length=1)
@@ -84,7 +85,7 @@ class CaseResult(BaseModel):
     index: int
     task: str
     expected_result: str
-    verdict: Verdict
+    verdict: Verdict | None
     reason: str
     steps: int
     error: str | None = None
@@ -101,6 +102,12 @@ def _free_port() -> int:
 
 def _stop_process(process: subprocess.Popen[bytes]) -> None:
     """Stop an app server without relying on POSIX-only process-group APIs."""
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True, check=False
+        )
+        process.wait(timeout=10)
+        return
     kill_group = getattr(os, "killpg", None)
     try:
         if kill_group is None:
@@ -128,6 +135,19 @@ def _responds(port: int) -> bool:
 
 def _listening_ports(pids: set[int]) -> set[int]:
     """Ports the started process tree listens on, found through `ss`."""
+    if os.name == "nt":
+        output = subprocess.run(
+            ["netstat", "-ano", "-p", "tcp"], capture_output=True, text=True, check=False
+        ).stdout
+        return {
+            int(parts[1].rsplit(":", 1)[1])
+            for line in output.splitlines()
+            if len(parts := line.split()) >= 5
+            and parts[3] == "LISTENING"
+            and parts[4].isdigit()
+            and int(parts[4]) in pids
+            and parts[1].rsplit(":", 1)[1].isdigit()
+        }
     try:
         output = subprocess.run(
             ["ss", "-ltnpH"], capture_output=True, text=True, timeout=10, check=False
@@ -146,6 +166,27 @@ def _listening_ports(pids: set[int]) -> set[int]:
 
 def _process_tree(root: int) -> set[int]:
     pids = {root}
+    if os.name == "nt":
+        command = (
+            "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId "
+            "| ConvertTo-Json -Compress"
+        )
+        result = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", command],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            return pids
+        rows = json.loads(result.stdout or "[]")
+        rows = rows if isinstance(rows, list) else [rows]
+        changed = True
+        while changed:
+            before = len(pids)
+            pids.update(int(row["ProcessId"]) for row in rows if row["ParentProcessId"] in pids)
+            changed = len(pids) != before
+        return pids
     try:
         output = subprocess.run(
             ["ps", "-o", "pid=,ppid=", "-e"], capture_output=True, text=True, check=False
@@ -206,16 +247,26 @@ def launch_command(app: Path, config: UiEvalConfig, port: int) -> tuple[list[str
         data = json.loads(package.read_text(encoding="utf-8"))
         if data.get("dependencies") or data.get("devDependencies"):
             subprocess.run(
-                [str(node_dir / "npm"), "install", "--no-audit", "--no-fund", "--silent"],
+                [
+                    str(node_dir / ("npm.cmd" if os.name == "nt" else "npm")),
+                    "install",
+                    "--no-audit",
+                    "--no-fund",
+                    "--silent",
+                ],
                 cwd=app,
-                env={**os.environ, "PATH": f"{node_dir}:{os.environ.get('PATH', '')}"},
+                env={**os.environ, "PATH": f"{node_dir}{os.pathsep}{os.environ.get('PATH', '')}"},
                 check=True,
                 timeout=config.install_timeout_seconds,
                 capture_output=True,
             )
         start = data.get("scripts", {}).get("start")
         if start:
-            return [str(node_dir / "npm"), "start", "--silent"], "node"
+            return [
+                str(node_dir / ("npm.cmd" if os.name == "nt" else "npm")),
+                "start",
+                "--silent",
+            ], "node"
         main = data.get("main", "server.js")
         return [str(config.node_bin.resolve()), main], "node"
     entry = _python_entry(app)
@@ -273,7 +324,7 @@ def running_app(source: Path, config: UiEvalConfig, workdir: Path) -> Iterator[t
         "PORT": str(port),
         "FLASK_RUN_PORT": str(port),
         "HOST": "127.0.0.1",
-        "PATH": f"{node_dir}:{os.environ.get('PATH', '')}",
+        "PATH": f"{node_dir}{os.pathsep}{os.environ.get('PATH', '')}",
         "PYTHONUNBUFFERED": "1",
     }
     env.pop("LITELLM_API_KEY", None)
@@ -477,10 +528,10 @@ def run_case(
             continue
         trace.append({"step": step, "url": page.url, "action": action})
         kind = action.get("action")
-        if kind == "answer" or final:
-            verdict = str(action.get("verdict", "NO")).upper()
+        if kind == "answer":
+            verdict = str(action.get("verdict", "")).upper()
             if verdict not in SCORES:
-                verdict = "NO"
+                raise ValueError("Invalid model verdict")
             reason = str(action.get("reason") or action.get("thought") or "")
             return verdict, reason, step  # type: ignore[return-value]
         outcome = "ok"
@@ -511,7 +562,7 @@ def run_case(
         except Exception as exc:
             outcome = f"failed: {str(exc).splitlines()[0][:200]}"
         history.append(f"{step}: {json.dumps(action, ensure_ascii=False)[:300]} -> {outcome}")
-    return "NO", "step budget exhausted without an answer", config.max_steps
+    raise RuntimeError("Step budget exhausted without a valid answer")
 
 
 def evaluate_app(task: UiTask, app: Path, config: UiEvalConfig, output: Path) -> dict[str, Any]:
@@ -530,7 +581,7 @@ def evaluate_app(task: UiTask, app: Path, config: UiEvalConfig, output: Path) ->
                 sync_playwright() as pw,
             ):
                 record["launch_kind"] = kind
-                browser = pw.chromium.launch()
+                browser = pw.chromium.launch(channel=config.browser_channel)
                 try:
                     for index, case in enumerate(task.ui_instruct):
                         trace: list[Any] = []
@@ -546,7 +597,7 @@ def evaluate_app(task: UiTask, app: Path, config: UiEvalConfig, output: Path) ->
                             verdict, reason, steps = run_case(page, agent, url, case, config, trace)
                             error = None
                         except Exception as exc:
-                            verdict, reason, steps, error = "NO", "", 0, str(exc)[:500]
+                            verdict, reason, steps, error = None, "", 0, str(exc)[:500]
                         with suppress(Exception):
                             page.screenshot(path=str(output / f"case-{index:02d}.png"))
                         context.close()
@@ -566,32 +617,41 @@ def evaluate_app(task: UiTask, app: Path, config: UiEvalConfig, output: Path) ->
                         )
                 finally:
                     browser.close()
-            record["status"] = "completed"
+            record["status"] = (
+                "completed" if all(r.error is None for r in results) else "case_errors"
+            )
         except Exception as exc:
             record["status"] = "launch_failed"
             record["error"] = str(exc)[:2000]
         for log in sorted(Path(tmp).glob("attempt-*/server.log")):
             shutil.copy(log, output / f"{log.parent.name}-server.log")
-    # A launch failure scores every case as NO, as an unusable application would in WebGen.
-    if not results:
-        results = [
+    # Infrastructure failures are missing observations, not negative verdicts.
+    if len(results) < len(task.ui_instruct):
+        results += [
             CaseResult(
                 index=index,
                 task=case.task,
                 expected_result=case.expected_result,
-                verdict="NO",
-                reason="application could not be started",
+                verdict=None,
+                reason="case was not evaluated",
                 steps=0,
                 error=record.get("error"),
             )
-            for index, case in enumerate(task.ui_instruct)
+            for index, case in list(enumerate(task.ui_instruct))[len(results) :]
         ]
     counts = {name: sum(r.verdict == name for r in results) for name in SCORES}
     record.update(
         {
             "cases": [r.model_dump() for r in results],
             "counts": counts,
-            "accuracy": sum(SCORES[r.verdict] for r in results) / len(results),
+            "accuracy": (
+                sum(SCORES[r.verdict] for r in results if r.verdict is not None)
+                / sum(r.verdict is not None for r in results)
+                if any(r.verdict is not None for r in results)
+                else None
+            ),
+            "evaluated_cases": sum(r.verdict is not None for r in results),
+            "unevaluated_cases": sum(r.verdict is None for r in results),
             "usage": agent.usage.model_dump(),
             "seconds": time.monotonic() - started,
         }
@@ -692,7 +752,14 @@ def run(
             "yes": sum(c["verdict"] == "YES" for c in cases),
             "partial": sum(c["verdict"] == "PARTIAL" for c in cases),
             "no": sum(c["verdict"] == "NO" for c in cases),
-            "accuracy": sum(SCORES[c["verdict"]] for c in cases) / len(cases),
+            "accuracy": (
+                sum(SCORES[c["verdict"]] for c in cases if c["verdict"] is not None)
+                / sum(c["verdict"] is not None for c in cases)
+                if any(c["verdict"] is not None for c in cases)
+                else None
+            ),
+            "evaluated_cases": sum(c["verdict"] is not None for c in cases),
+            "unevaluated_cases": sum(c["verdict"] is None for c in cases),
             "launch_failures": [r["webgen_id"] for r in records if r["status"] != "completed"],
             "per_task": {
                 r["webgen_id"]: {"accuracy": r["accuracy"], "counts": r["counts"]} for r in records
@@ -705,7 +772,6 @@ def run(
         mlflow.log_dict(summary, "outputs/summary.json")
         mlflow.log_metrics(
             {
-                "accuracy": summary["accuracy"],
                 "yes": float(summary["yes"]),
                 "partial": float(summary["partial"]),
                 "no": float(summary["no"]),
@@ -715,8 +781,11 @@ def run(
                 "eval_seconds": time.monotonic() - started,
             }
         )
+        if summary["accuracy"] is not None:
+            mlflow.log_metric("accuracy", summary["accuracy"])
         for record in records:
-            mlflow.log_metric(f"accuracy_{record['webgen_id']}", record["accuracy"])
+            if record["accuracy"] is not None:
+                mlflow.log_metric(f"accuracy_{record['webgen_id']}", record["accuracy"])
     return run_id
 
 
