@@ -1,0 +1,13 @@
+# Continue after exactly one repair has already been made in the original run.
+opencode_config: opencode.json
+judge_instruction: configs/judge-agent-guided.md
+repair_instruction: configs/repair-coder.md
+max_repair_iterations: 1
+judge_max_steps: 16
+repair_max_steps: 24
+dataset: WebGen-Bench
+task: webgen-000012-resume-after-repair-1
+pr: not-opened
+judge_mode: recommend
+max_findings: 8
+use_cards: false
