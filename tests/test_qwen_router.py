@@ -1,11 +1,13 @@
 """Tests for constrained Qwen facet parsing."""
 
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 
 from decomp_judge.functional_taxonomy import FunctionalTaxonomy
-from decomp_judge.qwen_router import CachedChatClient, QwenFacetRouter
+from decomp_judge.qwen_router import CachedChatClient, OpenAIChatClient, QwenFacetRouter
 
 
 class FakeClient:
@@ -60,3 +62,31 @@ def test_cached_client_reuses_successful_router_response(tmp_path: Path) -> None
     assert cached.complete("one prompt") == '{"facet_ids":["forms"]}'
     assert source.calls == 1
     assert cached.statistics()["cache_hits"] == 1
+
+
+def test_streaming_collects_content_and_usage(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LITELLM_API_KEY", "test-key")
+    client = OpenAIChatClient(
+        api_base="https://example.invalid/v1", model="test", max_tokens=50, stream=True
+    )
+    stream = MagicMock()
+    stream.__enter__.return_value = iter(
+        [
+            SimpleNamespace(
+                usage=None, choices=[SimpleNamespace(delta=SimpleNamespace(content="hello"))]
+            ),
+            SimpleNamespace(
+                usage=SimpleNamespace(
+                    prompt_tokens=5,
+                    completion_tokens=2,
+                    total_tokens=7,
+                    completion_tokens_details=None,
+                ),
+                choices=[],
+            ),
+        ]
+    )
+    client._client.chat.completions.create = MagicMock(return_value=stream)  # type: ignore[method-assign]
+    assert client.complete("prompt") == "hello"
+    assert client.statistics()["total_tokens"] == 7
+    assert client.statistics()["usage_events"] == 1

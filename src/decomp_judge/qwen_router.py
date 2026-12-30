@@ -32,6 +32,7 @@ class OpenAIChatClient:
         timeout_seconds: float = 1500,
         max_attempts: int = 3,
         retry_seconds: float = 120,
+        stream: bool = False,
     ) -> None:
         key = os.environ.get("LITELLM_API_KEY", "").strip()
         if not key:
@@ -45,6 +46,7 @@ class OpenAIChatClient:
         self._max_tokens = max_tokens
         self._max_attempts = max_attempts
         self._retry_seconds = retry_seconds
+        self._stream = stream
         self._requests = 0
         self._retries = 0
         self._usage = TokenUsage()
@@ -54,14 +56,35 @@ class OpenAIChatClient:
             try:
                 self._requests += 1
                 self._usage.requests += 1
-                response = self._client.chat.completions.create(
-                    model=self._model,
-                    temperature=0,
-                    max_tokens=self._max_tokens,
-                    messages=[{"role": "user", "content": prompt}],
-                )
-                self._usage.record_response(response.usage)
-                content = response.choices[0].message.content
+                if self._stream:
+                    chunks: list[str] = []
+                    usage_seen = False
+                    with self._client.chat.completions.create(
+                        model=self._model,
+                        temperature=0,
+                        max_tokens=self._max_tokens,
+                        messages=[{"role": "user", "content": prompt}],
+                        stream=True,
+                        stream_options={"include_usage": True},
+                    ) as stream:
+                        for event in stream:
+                            if event.usage is not None:
+                                self._usage.record_response(event.usage)
+                                usage_seen = True
+                            if event.choices:
+                                chunks.append(event.choices[0].delta.content or "")
+                    if not usage_seen:
+                        raise ValueError("Streaming response omitted token usage")
+                    content = "".join(chunks)
+                else:
+                    response = self._client.chat.completions.create(
+                        model=self._model,
+                        temperature=0,
+                        max_tokens=self._max_tokens,
+                        messages=[{"role": "user", "content": prompt}],
+                    )
+                    self._usage.record_response(response.usage)
+                    content = response.choices[0].message.content or ""
                 if not content:
                     raise ValueError("Qwen router returned no text")
                 return content

@@ -8,6 +8,7 @@ min_requirements: 5
 max_requirements: 8
 timeout_seconds: 1500
 max_tokens: 16384
+stream: true
 max_attempts: 3
 retry_seconds: 120
 max_format_repairs: 2

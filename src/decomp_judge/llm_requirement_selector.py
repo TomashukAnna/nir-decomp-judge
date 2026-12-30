@@ -38,6 +38,7 @@ class LlmRequirementSelectionConfig(BaseModel):
     max_tokens: int = Field(default=16384, gt=0)
     max_attempts: int = Field(default=3, gt=0)
     retry_seconds: float = Field(default=120, gt=0)
+    stream: bool = False
     max_format_repairs: int = Field(default=2, ge=0)
     # Colour cards crowded out functional checks and produced cosmetic FAILs in the first run.
     visual_requirement_ids: list[str] = Field(default_factory=list)
@@ -278,6 +279,7 @@ def select_and_adapt(
         timeout_seconds=config.timeout_seconds,
         max_attempts=config.max_attempts,
         retry_seconds=config.retry_seconds,
+        stream=config.stream,
     )
     cached = CachedChatClient(chat, model=config.model, api_base=config.api_base, path=config.cache)
     prompt = build_prompt(
