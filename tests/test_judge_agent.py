@@ -13,6 +13,7 @@ from pydantic import SecretStr
 
 from decomp_judge import judge_agent as agent
 from decomp_judge.devai_smoke import TrackingSettings
+from decomp_judge.guided_judge import Guidance
 from decomp_judge.judge_validator import Requirement, normalize_response, validate_judgment
 
 
@@ -29,6 +30,14 @@ def reply(file: str = "src/app.txt", start: int = 1, end: int = 2) -> str:
             ]
         }
     )
+
+
+def test_correction_prompt_describes_evidence_and_guided_schema() -> None:
+    message = agent.correction_prompt("evidence is invalid", Guidance(mode="recommend"))
+    assert '"line_start"' in message and '"line_end"' in message
+    assert 'Do not use the fields "line" or "quote"' in message
+    assert '"verdicts" must be an empty array' in message
+    assert "evidence is invalid" in message
 
 
 @pytest.fixture
