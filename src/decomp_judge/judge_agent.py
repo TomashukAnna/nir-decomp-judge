@@ -14,7 +14,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from decomp_judge.devai_smoke import Credentials, TrackingSettings, committed_version
-from decomp_judge.guided_judge import Guidance, guided_prompt, validate_guided
+from decomp_judge.guided_judge import Guidance, guided_prompt, load_hints, validate_guided
 from decomp_judge.judge_validator import load_requirements, normalize_response, validate_judgment
 from decomp_judge.opencode_smoke import redact
 
@@ -112,7 +112,11 @@ def run(
     nested: bool = False,
     guidance: Guidance | None = None,
 ) -> str:
-    requirements = load_requirements(requirements_path)
+    requirements = (
+        load_hints(requirements_path)
+        if guidance is not None and guidance.mode == "recommend" and not guidance.use_cards
+        else load_requirements(requirements_path)
+    )
     if guidance is not None and requirements_only:
         raise ValueError("Guided judging needs a specification")
     if requirements_only == (spec_path is not None):

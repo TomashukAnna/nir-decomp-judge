@@ -1,0 +1,10 @@
+dataset: WebGen-Bench test
+task_ids:
+  - '000001'
+  - '000012'
+  - '000027'
+arms:
+  - baseline
+  - generic
+  - guided-no-cards
+  - guided-cards

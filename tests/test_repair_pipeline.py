@@ -152,3 +152,60 @@ def test_pipeline_stops_at_repair_limit(tmp_path: Path, monkeypatch: Any) -> Non
     assert summary["status"] == "repair_limit_reached"
     assert summary["final_fail_count"] == 1
     assert len(summary["iterations"]) == 2
+
+
+def test_guided_without_cards_accepts_empty_requirements_and_repairs(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    app, specification, requirements, config = write_inputs(tmp_path)
+    requirements.write_text("[]", encoding="utf-8")
+    with config.open("a", encoding="utf-8") as file:
+        file.write("\njudge_mode: recommend\nuse_cards: false\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(repair_pipeline, "committed_version", lambda **_: ("a" * 40, "test"))
+    calls: list[Path] = []
+
+    def fake_judge(*args: Any, **kwargs: Any) -> str:
+        application, output = args[5], args[6]
+        calls.append(application)
+        assert json.loads(args[4].read_text(encoding="utf-8")) == []
+        assert kwargs["guidance"].use_cards is False
+        findings = (
+            []
+            if len(calls) > 1
+            else [
+                {
+                    "requirement_id": "X1",
+                    "criteria": "Feature",
+                    "reason": "Missing",
+                    "evidence": [{"file": "main.txt", "line_start": 1, "line_end": 1}],
+                }
+            ]
+        )
+        output.mkdir(parents=True)
+        (output / "verdicts.json").write_text(json.dumps({"verdicts": [], "findings": findings}))
+        return "judge"
+
+    def fake_repair(*args: Any, **kwargs: Any) -> str:
+        request = json.loads(args[4].read_text(encoding="utf-8"))
+        assert request["failed_requirements"][0]["requirement_id"] == "X1"
+        shutil.copytree(args[5], args[6] / "app")
+        return "repair"
+
+    monkeypatch.setattr(judge_agent, "run", fake_judge)
+    monkeypatch.setattr(repair_coder, "run", fake_repair)
+    output = tmp_path / "output"
+    repair_pipeline.run(
+        tmp_path / "opencode.exe",
+        config,
+        specification,
+        requirements,
+        app,
+        output,
+        TrackingSettings(
+            mlflow_tracking_uri=f"sqlite:///{tmp_path / 'mlflow.db'}",
+            mlflow_experiment_name="no-cards-test",
+        ),
+    )
+    assert len(calls) == 2
+    assert json.loads((output / "pipeline-summary.json").read_text())["final_fail_count"] == 0

@@ -72,7 +72,11 @@ def run(
     specification = specification_path.read_text(encoding="utf-8")
     if not specification.strip():
         raise ValueError("Specification must not be empty")
-    requirements = load_requirements(requirements_path)
+    requirements = (
+        load_hints(requirements_path)
+        if config.judge_mode == "recommend" and not config.use_cards
+        else load_requirements(requirements_path)
+    )
     source_app = source_app.resolve()
     output = output.resolve()
     if output.is_relative_to(source_app):
@@ -239,7 +243,11 @@ def main() -> None:
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     config = load_config(args.config)
-    requirements = load_requirements(args.requirements)
+    requirements = (
+        load_hints(args.requirements)
+        if config.judge_mode == "recommend" and not config.use_cards
+        else load_requirements(args.requirements)
+    )
     if not args.spec.read_text(encoding="utf-8").strip():
         parser.error("Specification is empty")
     if not args.app.is_dir():
