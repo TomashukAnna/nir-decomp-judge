@@ -242,6 +242,8 @@ def _static_root(app: Path) -> Path | None:
 def launch_command(app: Path, config: UiEvalConfig, port: int) -> tuple[list[str], str]:
     """Pick how to start the application; returns the command and its kind."""
     node_dir = config.node_bin.resolve().parent
+    install_env = {k: v for k, v in os.environ.items() if k != "LITELLM_API_KEY"}
+    install_env["PATH"] = f"{node_dir}{os.pathsep}{os.environ.get('PATH', '')}"
     package = app / "package.json"
     if package.is_file():
         data = json.loads(package.read_text(encoding="utf-8"))
@@ -255,7 +257,7 @@ def launch_command(app: Path, config: UiEvalConfig, port: int) -> tuple[list[str
                     "--silent",
                 ],
                 cwd=app,
-                env={**os.environ, "PATH": f"{node_dir}{os.pathsep}{os.environ.get('PATH', '')}"},
+                env=install_env,
                 check=True,
                 timeout=config.install_timeout_seconds,
                 capture_output=True,
@@ -287,6 +289,7 @@ def launch_command(app: Path, config: UiEvalConfig, port: int) -> tuple[list[str
                     str(requirements),
                 ],
                 check=True,
+                env=install_env,
                 timeout=config.install_timeout_seconds,
                 capture_output=True,
             )
@@ -316,6 +319,19 @@ def running_app(source: Path, config: UiEvalConfig, workdir: Path) -> Iterator[t
     shutil.copytree(
         source, app, ignore=shutil.ignore_patterns("node_modules", ".git", "__pycache__")
     )
+    # Do not let one generated project's dependencies change the evaluator's environment.
+    if not (app / "package.json").is_file() and _python_entry(app) is not None:
+        app_env = workdir / "python-env"
+        env = {k: v for k, v in os.environ.items() if k != "LITELLM_API_KEY"}
+        subprocess.run(
+            ["uv", "venv", "--python", str(config.app_python.resolve()), str(app_env)],
+            env=env,
+            check=True,
+            timeout=config.install_timeout_seconds,
+            capture_output=True,
+        )
+        python = app_env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        config = config.model_copy(update={"app_python": python})
     port = _free_port()
     command, kind = launch_command(app, config, port)
     node_dir = config.node_bin.resolve().parent

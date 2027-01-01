@@ -60,6 +60,24 @@ def test_node_app_without_dependencies_runs_main(tmp_path: Path) -> None:
     assert command[-1] == "server.js"
 
 
+def test_dependency_install_does_not_inherit_llm_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "package.json").write_text(json.dumps({"dependencies": {"express": "1"}}))
+    monkeypatch.setenv("LITELLM_API_KEY", "test-key")
+    captured: dict[str, object] = {}
+
+    def fake_run(*args: object, **kwargs: object) -> None:
+        captured.update(kwargs)
+
+    monkeypatch.setattr("decomp_judge.webgen_ui_eval.subprocess.run", fake_run)
+    launch_command(app, _config(tmp_path), 1234)
+    assert isinstance(captured["env"], dict)
+    assert "LITELLM_API_KEY" not in captured["env"]
+
+
 def test_node_server_without_package_json_is_not_served_statically(tmp_path: Path) -> None:
     app = tmp_path / "app"
     (app / "public").mkdir(parents=True)
@@ -110,6 +128,25 @@ def test_static_server_starts_and_stops(tmp_path: Path) -> None:
             assert response.read() == b"hello"
     with pytest.raises(OSError):
         urlopen(url, timeout=2)
+
+
+def test_python_app_uses_separate_environment(tmp_path: Path) -> None:
+    app = tmp_path / "source"
+    app.mkdir()
+    (app / "app.py").write_text(
+        "import http.server, os\n"
+        "http.server.HTTPServer(('127.0.0.1', int(os.environ['PORT'])), "
+        "http.server.SimpleHTTPRequestHandler).serve_forever()\n",
+        encoding="utf-8",
+    )
+    work = tmp_path / "work"
+    work.mkdir()
+    config = _config(tmp_path).model_copy(update={"app_python": Path(sys.executable)})
+    with running_app(app, config, work) as (url, kind):
+        assert kind == "python"
+        assert (work / "python-env" / "pyvenv.cfg").is_file()
+        with urlopen(url, timeout=5) as response:
+            assert response.status == 200
 
 
 def test_launch_failure_is_not_a_negative_verdict(
