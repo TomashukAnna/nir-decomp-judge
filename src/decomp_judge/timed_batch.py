@@ -52,6 +52,7 @@ def run_batch(
     *,
     soft_seconds: float = 36000,
     hard_seconds: float = 43200,
+    resume_000002: bool = False,
 ) -> None:
     """Stop starting stages at 10h; interrupt the active process tree at 12h."""
     config = BatchConfig.model_validate(yaml.safe_load(config_path.read_text(encoding="utf-8")))
@@ -83,24 +84,67 @@ def run_batch(
             if application_snapshot(app) != frozen["tasks"][task_row.id]["files"]:
                 raise ValueError(f"Prepared application changed: {task_row.id} {arm}")
     commit, _ = committed_version(allow_untracked_under=(Path("results"),))
-    output.mkdir(parents=True, exist_ok=False)
     frozen_ui_config = output / "ui-config.yaml"
-    shutil.copyfile(ui_config, frozen_ui_config)
-    state: dict[str, Any] = {
-        "status": "running",
-        "commit": commit,
-        "started_utc": datetime.now(UTC).isoformat(),
-        "soft_seconds": soft_seconds,
-        "hard_seconds": hard_seconds,
-        "ui_max_steps": 12,
-        "ui_retries": 2,
-        "seed": 42,
-        "ui_config_sha256": sha256(ui_config.read_bytes()).hexdigest(),
-        "ui_dataset_sha256": sha256(dataset.read_bytes()).hexdigest(),
-        "task_config_sha256": sha256(config_path.read_bytes()).hexdigest(),
-        "tasks": config.task_ids,
-        "records": [],
-    }
+    prior_elapsed = 0.0
+    repaired_app: Path | None = None
+    if resume_000002:
+        state = json.loads((output / "progress.json").read_text(encoding="utf-8"))
+        if (
+            state["status"] != "stopped_on_error"
+            or state["current"] != "pipeline/guided-no-cards/000002"
+        ):
+            raise ValueError("This continuation is only for the failed 000002 stage")
+        if (
+            state["soft_seconds"] != soft_seconds
+            or state["hard_seconds"] != hard_seconds
+            or state["tasks"] != config.task_ids
+            or state["ui_config_sha256"] != sha256(ui_config.read_bytes()).hexdigest()
+            or state["ui_dataset_sha256"] != sha256(dataset.read_bytes()).hexdigest()
+            or state["task_config_sha256"] != sha256(config_path.read_bytes()).hexdigest()
+            or sha256(frozen_ui_config.read_bytes()).hexdigest() != state["ui_config_sha256"]
+        ):
+            raise ValueError("Continuation inputs differ from the original run")
+        repair = output / "pipelines/guided-no-cards/task-000002/iteration-00/repair"
+        repaired_app = repair / "app"
+        if application_snapshot(repaired_app) != json.loads(
+            (repair / "manifest-after.json").read_text(encoding="utf-8")
+        ):
+            raise ValueError("Previously repaired application has changed")
+        old_log = Path(state["records"][-1]["log"])
+        prior_elapsed = max(
+            0.0, old_log.stat().st_mtime - datetime.fromisoformat(state["started_utc"]).timestamp()
+        )
+        if prior_elapsed >= soft_seconds:
+            raise ValueError("No active runtime remains in the original budget")
+        archive = output / "progress-before-resume.json"
+        with archive.open("x", encoding="utf-8") as handle:
+            json.dump(state, handle, ensure_ascii=False, indent=2)
+        state.update(
+            status="running",
+            previous_commit=state["commit"],
+            commit=commit,
+            resumed_utc=datetime.now(UTC).isoformat(),
+            previous_active_seconds=prior_elapsed,
+            resume_source=str(repaired_app),
+        )
+    else:
+        output.mkdir(parents=True, exist_ok=False)
+        shutil.copyfile(ui_config, frozen_ui_config)
+        state = {
+            "status": "running",
+            "commit": commit,
+            "started_utc": datetime.now(UTC).isoformat(),
+            "soft_seconds": soft_seconds,
+            "hard_seconds": hard_seconds,
+            "ui_max_steps": 12,
+            "ui_retries": 2,
+            "seed": 42,
+            "ui_config_sha256": sha256(ui_config.read_bytes()).hexdigest(),
+            "ui_dataset_sha256": sha256(dataset.read_bytes()).hexdigest(),
+            "task_config_sha256": sha256(config_path.read_bytes()).hexdigest(),
+            "tasks": config.task_ids,
+            "records": [],
+        }
     save_progress(output, state)
     started = time.monotonic()
     env = os.environ.copy()
@@ -108,7 +152,7 @@ def run_batch(
     env["SEED"] = "42"
 
     def invoke(module: str, args: list[str], name: str) -> bool:
-        elapsed = time.monotonic() - started
+        elapsed = prior_elapsed + time.monotonic() - started
         if elapsed >= soft_seconds:
             state.update(status="time_limit", current=name, elapsed_seconds=elapsed)
             save_progress(output, state)
@@ -124,7 +168,9 @@ def run_batch(
                 env=env,
             )
             try:
-                code = process.wait(timeout=max(1, hard_seconds - (time.monotonic() - started)))
+                code = process.wait(
+                    timeout=max(1, hard_seconds - prior_elapsed - (time.monotonic() - started))
+                )
             except subprocess.TimeoutExpired:
                 if os.name == "nt":
                     subprocess.run(
@@ -157,6 +203,8 @@ def run_batch(
     for task in config.task_ids:
         spec = inputs / "specifications" / f"{task}.txt"
         for arm in config.arms:
+            if resume_000002 and task == "000002" and arm in {"baseline", "generic"}:
+                continue
             app = inputs / "inputs" / arm / f"task-{task}" / "app"
             if arm != "baseline":
                 target = output / "pipelines" / arm / f"task-{task}"
@@ -165,9 +213,15 @@ def run_batch(
                     args = ["--config", "configs/generic-repair-pipeline.yaml"]
                 elif arm == "guided-no-cards":
                     module = "decomp_judge.repair_pipeline"
+                    config_file = "configs/repair-pipeline-v6-no-cards.yaml"
+                    if resume_000002 and task == "000002":
+                        assert repaired_app is not None
+                        app = repaired_app
+                        target = output / "pipelines" / arm / "task-000002-resume-01"
+                        config_file = "configs/repair-pipeline-v6-no-cards-resume-000002.yaml"
                     args = [
                         "--config",
-                        "configs/repair-pipeline-v6-no-cards.yaml",
+                        config_file,
                         "--requirements",
                         "configs/empty-requirements.json",
                     ]
@@ -190,7 +244,10 @@ def run_batch(
                     str(target),
                     "--execute",
                 ]
-                if not invoke(module, args, f"pipeline/{arm}/{task}"):
+                step = f"pipeline/{arm}/{task}"
+                if resume_000002 and task == "000002" and arm == "guided-no-cards":
+                    step += "-resume-01"
+                if not invoke(module, args, step):
                     return
                 app = Path(
                     json.loads((target / "pipeline-summary.json").read_text(encoding="utf-8"))[
@@ -268,7 +325,7 @@ def run_batch(
             (output / f"combined-ui-{arm}-{task}.json").write_text(
                 json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
-    state.update(status="completed", elapsed_seconds=time.monotonic() - started)
+    state.update(status="completed", elapsed_seconds=prior_elapsed + time.monotonic() - started)
     save_progress(output, state)
 
 
@@ -276,6 +333,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("config", "inputs", "dataset", "ui-config", "executable", "hashes", "output"):
         parser.add_argument(f"--{flag}", type=Path, required=True)
+    parser.add_argument("--resume-000002", action="store_true")
     args = parser.parse_args()
     try:
         run_batch(
@@ -286,13 +344,15 @@ def main() -> None:
             args.executable.resolve(),
             args.hashes.resolve(),
             args.output.resolve(),
+            resume_000002=args.resume_000002,
         )
     except Exception as exc:
         path = args.output.resolve() / "progress.json"
         if path.is_file():
             state = json.loads(path.read_text(encoding="utf-8"))
-            state.update(status="stopped_on_error", error_type=type(exc).__name__)
-            save_progress(args.output.resolve(), state)
+            if state.get("status") == "running":
+                state.update(status="stopped_on_error", error_type=type(exc).__name__)
+                save_progress(args.output.resolve(), state)
         raise
     state = json.loads((args.output / "progress.json").read_text(encoding="utf-8"))
     if state["status"] in {"stopped_on_error", "hard_time_limit"}:
